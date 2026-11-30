@@ -11413,7 +11413,7 @@
           "public"
         ],
         "summary": "Finalize Order",
-        "description": "Finalize a draft order and synchronously attempt an off-session charge.\n\nOn success, the order transitions to `paid` and benefit grants fire\nbefore the response returns. On failure (decline, missing payment method,\nSCA challenge), the order stays in `draft` and a 4xx error is returned.\n\nThe request fails with 412 if the order is not in `draft` status.\n\n**Scopes**: `orders:write`",
+        "description": "Finalize a draft order and synchronously attempt an off-session charge.\n\nOn success, the order transitions to `paid` and benefit grants fire\nbefore the response returns. On failure (decline, missing payment method,\nSCA challenge), the order stays in `draft` and a 4xx error is returned.\n\nIf the charge requires customer authentication (`PaymentActionRequired`),\nsend the customer to `https://polar.sh/<org-slug>/portal/orders/<order-id>/pay`\n(`https://sandbox.polar.sh/...` in the sandbox) to authenticate and pay it in\nthe customer portal.\n\nThe request fails with 412 if the order is not in `draft` status.\n\n**Scopes**: `orders:write`",
         "operationId": "orders:finalize",
         "security": [
           {
@@ -18515,6 +18515,16 @@
               }
             }
           },
+          "409": {
+            "description": "Stripe already refunded the payment at its own expense.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundPaymentAlreadyRefundedByStripe"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -25395,6 +25405,92 @@
           "metadata": {
             "title": "refund.updated",
             "sidebarTitle": "refund.updated"
+          }
+        }
+      }
+    },
+    "dispute.created": {
+      "post": {
+        "summary": "dispute_created",
+        "description": "Sent when a dispute is opened on a payment.\n\n**Discord & Slack support:** Basic",
+        "operationId": "_endpointdispute_created_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookDisputeCreatedPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-mint": {
+          "metadata": {
+            "title": "dispute.created",
+            "sidebarTitle": "dispute.created"
+          }
+        }
+      }
+    },
+    "dispute.updated": {
+      "post": {
+        "summary": "dispute_updated",
+        "description": "Sent when the status of a dispute changes.\n\n**Discord & Slack support:** Basic",
+        "operationId": "_endpointdispute_updated_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookDisputeUpdatedPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-mint": {
+          "metadata": {
+            "title": "dispute.updated",
+            "sidebarTitle": "dispute.updated"
           }
         }
       }
@@ -48136,7 +48232,7 @@
                 "type": "null"
               }
             ],
-            "description": "The address of the customer that should appear on the invoice. Address fields used for tax calculation cannot be updated."
+            "description": "The address of the customer that should appear on the invoice. Address fields used for tax calculation can only be updated on draft orders."
           }
         },
         "type": "object",
@@ -56331,7 +56427,7 @@
               }
             ],
             "title": "Label Property Selector",
-            "description": "Property path to extract dynamic label from event metadata (e.g., 'subject' or 'metadata.subject')."
+            "description": "Property path to extract a dynamic label from event metadata (e.g., 'subject' or 'metadata.subject'). Set to `null` to clear it."
           }
         },
         "type": "object",
@@ -64214,7 +64310,10 @@
                 },
                 {
                   "type": "string",
-                  "format": "date-time"
+                  "format": "date-time",
+                  "examples": [
+                    "2026-01-01T00:00:00.000000Z"
+                  ]
                 },
                 {
                   "type": "null"
@@ -64270,18 +64369,6 @@
             "title": "Organization Id",
             "description": "The ID of the organization the order belongs to. **Required unless you use an organization token.** The customer and product must belong to this organization."
           },
-          "customer_id": {
-            "type": "string",
-            "format": "uuid4",
-            "title": "Customer Id",
-            "description": "The ID of the customer the order is for. Must belong to the order's organization."
-          },
-          "product_id": {
-            "type": "string",
-            "format": "uuid4",
-            "title": "Product Id",
-            "description": "The ID of the one-time product to charge for. Must belong to the order's organization. Only fixed-price, free and unit-based products are supported."
-          },
           "currency": {
             "anyOf": [
               {
@@ -64333,6 +64420,18 @@
             ],
             "title": "Description",
             "description": "A custom description for the order's line item, shown on the invoice and receipt (e.g. `5,000 tokens`). Defaults to the product name."
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Customer Id",
+            "description": "The ID of the customer the order is for. Must belong to the order's organization."
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Product Id",
+            "description": "The ID of the one-time product to charge for. Must belong to the order's organization. Only fixed-price, free and unit-based products are supported."
           }
         },
         "type": "object",
@@ -65997,7 +66096,7 @@
                 "type": "null"
               }
             ],
-            "description": "The address of the customer that should appear on the invoice. Address fields used for tax calculation cannot be updated."
+            "description": "The address of the customer that should appear on the invoice. Address fields used for tax calculation can only be updated on draft orders."
           }
         },
         "type": "object",
@@ -69712,7 +69811,8 @@
           "retry_dunning",
           "retry_customer",
           "retry_payment_method_update",
-          "retry_admin"
+          "retry_admin",
+          "retry_payment_alert"
         ],
         "title": "PaymentTrigger"
       },
@@ -72181,31 +72281,6 @@
             "title": "Description",
             "description": "The description of the product."
           },
-          "recurring_interval": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RecurringInterval"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The recurring interval of the product. If `None`, the product is a one-time purchase. **Can only be set on legacy recurring products. Once set, it can't be changed.**"
-          },
-          "recurring_interval_count": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 999.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Recurring Interval Count",
-            "description": "Number of interval units of the subscription. If this is set to 1 the charge will happen every interval (e.g. every month), if set to 2 it will be every other month, and so on. Once set, it can't be changed.**"
-          },
           "is_archived": {
             "anyOf": [
               {
@@ -72314,6 +72389,31 @@
               }
             ],
             "title": "Attached Custom Fields"
+          },
+          "recurring_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecurringInterval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recurring interval of the product. If `None`, the product is a one-time purchase. **Can only be set on legacy recurring products. Once set, it can't be changed.**"
+          },
+          "recurring_interval_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurring Interval Count",
+            "description": "Number of interval units of the subscription. If this is set to 1 the charge will happen every interval (e.g. every month), if set to 2 it will be every other month, and so on. Once set, it can't be changed.**"
           }
         },
         "type": "object",
@@ -72721,6 +72821,28 @@
         ],
         "title": "RefundDispute",
         "description": "Dispute associated with a refund,\nin case we prevented a dispute by issuing a refund."
+      },
+      "RefundPaymentAlreadyRefundedByStripe": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "RefundPaymentAlreadyRefundedByStripe",
+            "title": "Error",
+            "examples": [
+              "RefundPaymentAlreadyRefundedByStripe"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "detail"
+        ],
+        "title": "RefundPaymentAlreadyRefundedByStripe"
       },
       "RefundReason": {
         "type": "string",
@@ -77053,7 +77175,8 @@
           "past_due",
           "canceled",
           "unpaid",
-          "paused"
+          "paused",
+          "trial_ended"
         ],
         "title": "SubscriptionStatus"
       },
@@ -77514,15 +77637,19 @@
           "trial_end": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time",
-                "examples": [
-                  "2026-01-01T00:00:00.000000Z"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "examples": [
+                      "2026-01-01T00:00:00.000000Z"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "const": "now"
+                  }
                 ]
-              },
-              {
-                "type": "string",
-                "const": "now"
               },
               {
                 "type": "null"
@@ -80034,6 +80161,78 @@
         "title": "WebhookDiscountUpdatedPayload",
         "description": "Sent when a discount is updated.\n\n**Discord & Slack support:** Basic"
       },
+      "WebhookDisputeCreatedPayload": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "dispute.created",
+            "title": "Type",
+            "examples": [
+              "dispute.created"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp",
+            "examples": [
+              "2026-01-01T00:00:00.000000Z"
+            ]
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Dispute"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "timestamp",
+          "api_version",
+          "data"
+        ],
+        "title": "WebhookDisputeCreatedPayload",
+        "description": "Sent when a dispute is opened on a payment.\n\n**Discord & Slack support:** Basic"
+      },
+      "WebhookDisputeUpdatedPayload": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "dispute.updated",
+            "title": "Type",
+            "examples": [
+              "dispute.updated"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp",
+            "examples": [
+              "2026-01-01T00:00:00.000000Z"
+            ]
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Dispute"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "timestamp",
+          "api_version",
+          "data"
+        ],
+        "title": "WebhookDisputeUpdatedPayload",
+        "description": "Sent when the status of a dispute changes.\n\n**Discord & Slack support:** Basic"
+      },
       "WebhookEndpoint": {
         "properties": {
           "created_at": {
@@ -80257,7 +80456,7 @@
               }
             ],
             "title": "Name",
-            "description": "An optional name for the webhook endpoint to help organize and identify it."
+            "description": "An optional name for the webhook endpoint. Set to `null` to clear it."
           },
           "api_version": {
             "anyOf": [
@@ -80463,6 +80662,8 @@
           "subscription.migrated",
           "refund.created",
           "refund.updated",
+          "dispute.created",
+          "dispute.updated",
           "product.created",
           "product.updated",
           "discount.created",
