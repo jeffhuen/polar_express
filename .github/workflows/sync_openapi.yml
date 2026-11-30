@@ -63,9 +63,13 @@ jobs:
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           echo "hash=$(sha256sum priv/openapi/openapi.json | cut -c1-8)" >> "$GITHUB_OUTPUT"
 
+      # A PR that GITHUB_TOKEN opens needs a person to approve its CI run. Set the
+      # SYNC_PR_TOKEN secret (a fine-grained token with contents and pull requests
+      # write access to this repo) and the PR's CI runs on its own.
       - name: Create PR if artifacts changed
         uses: peter-evans/create-pull-request@v6
         with:
+          token: ${{ secrets.SYNC_PR_TOKEN || secrets.GITHUB_TOKEN }}
           commit-message: "chore: sync OpenAPI spec (${{ steps.spec.outputs.date }}, ${{ steps.spec.outputs.hash }})"
           title: "chore: sync OpenAPI spec (${{ steps.spec.outputs.date }})"
           body: |
