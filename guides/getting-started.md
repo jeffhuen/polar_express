@@ -33,7 +33,7 @@ Add `polar_express` to your dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:polar_express, "~> 0.2.5"}
+    {:polar_express, "~> 0.3.1"}
   ]
 end
 ```
@@ -82,7 +82,8 @@ PolarExpress.client(
 | Key | Default | Description |
 |-----|---------|-------------|
 | `:api_key` | required | Polar API key |
-| `:server` | `:production` | API environment (`:sandbox` or `:production`) |
+| `:server` | `:production` | API environment (`:sandbox` or `:production`); any other value raises |
+| `:base_url` | from `:server` | API base URL; takes precedence over `:server` |
 | `:max_retries` | `2` | Max retry attempts |
 | `:timeout_ms` | `30_000` | Request timeout in ms |
 | `:finch` | `PolarExpress.Finch` | Finch pool name |
@@ -116,7 +117,7 @@ client = PolarExpress.client(api_key: "pk_test_...", server: :sandbox)
 ```
 
 Clients are plain structs with no global app config — safe for concurrent use
-with multiple API keys.
+with multiple API keys. `inspect/1` leaves the API key out.
 
 ## Making API Calls
 
@@ -132,9 +133,18 @@ client as the first argument:
 # Get a product
 {:ok, product} = PolarExpress.Services.ProductsService.get_product(client, "prod_123")
 
-# List orders
-{:ok, orders} = PolarExpress.Services.OrdersService.list_orders(client, %{})
+# List orders, filtering by several products and a metadata value
+{:ok, orders} =
+  PolarExpress.Services.OrdersService.list_orders(client, %{
+    product_id: ["prod_123", "prod_456"],
+    metadata: %{"tier" => "pro"}
+  })
 ```
+
+Params are plain maps or the generated `PolarExpress.Params.*` structs. Unset
+(`nil`) struct fields are not sent. In a plain map, `nil` is sent: as JSON `null`
+in a request body, which clears the field, and as an empty value in a query
+string. Leave a key out to not filter on it.
 
 ## Typed Responses
 
@@ -143,11 +153,11 @@ API responses are automatically deserialized into typed Elixir structs:
 ```elixir
 customer.id        #=> "cus_abc123"
 customer.email     #=> "jane@example.com"
-customer.__struct__ #=> PolarExpress.Resources.Customer
+customer.__struct__ #=> PolarExpress.Schemas.CustomerIndividual
 ```
 
-Every resource struct has `@type t` definitions, so Dialyzer catches field
-access errors at compile time.
+The structs live under `PolarExpress.Schemas.*`, each with a `@type t`. Some
+responses are unions: a customer is a `CustomerIndividual` or a `CustomerTeam`.
 
 ## Error Handling
 
@@ -161,9 +171,8 @@ case PolarExpress.Services.CheckoutsService.create_checkout_session(client, para
   {:error, %PolarExpress.Error{type: :validation_error} = err} ->
     Logger.warning("Validation failed: #{err.message}")
 
-  {:error, %PolarExpress.Error{type: :rate_limit_error}} ->
-    Process.sleep(1_000)
-    retry()
+  {:error, %PolarExpress.Error{type: :rate_limit_error} = err} ->
+    Logger.warning("Rate limited, retry after #{err.retry_after} seconds")
 
   {:error, err} ->
     Logger.error("Polar API error: #{err.message}")
@@ -172,20 +181,24 @@ end
 
 ## Per-Request Overrides
 
-Options can be overridden per-request for multi-environment scenarios:
+Every service function takes options as its last argument. Use `:api_key` to
+make one request with another token:
 
 ```elixir
 PolarExpress.Services.OrdersService.list_orders(client, %{},
-  server: :production
+  api_key: other_access_token
 )
 ```
+
+The environment belongs to the client: create a second client to talk to the
+sandbox.
 
 ## Pagination
 
 List endpoints return paginated results with lazy auto-paging support:
 
 ```elixir
-{:ok, page} = PolarExpress.Services.CustomersService.list_customers(client, %{})
+{:ok, page} = PolarExpress.Services.CustomersService.list_customers(client, %{limit: 100})
 
 page
 |> PolarExpress.ListObject.auto_paging_stream(client, "/v1/customers/")
@@ -193,21 +206,39 @@ page
 |> Enum.to_list()
 ```
 
+Later pages reuse the params and options of the first request. The stream raises
+`PolarExpress.Error` if a page cannot be fetched.
+
 ## Retries
 
-Failed requests (network errors, 408, 409, 429, 500, 502, 503, 504) are automatically retried
-with exponential backoff and jitter.
+Requests that are safe to repeat are retried up to `:max_retries` times
+(default 2). `POST` and `PATCH` are not replayed after a timeout, a dropped
+connection or a 5xx, because Polar may already have applied them.
+`PolarExpress.Client.request/4` documents the exact rules and delays.
+
+CSV exports and `PolarExpress.Client.raw_request/4` and `stream_request/6` calls
+are not retried.
 
 ```elixir
 client = PolarExpress.client("pk_test_...", max_retries: 5)
 ```
 
-Idempotency keys can be passed for idempotent operations:
+### Retrying event ingestion
+
+Give every event an `external_id` of your own. Polar skips events whose
+`external_id` it has already ingested, so you can safely send a batch again
+after an ambiguous failure:
 
 ```elixir
-PolarExpress.Services.CheckoutsService.create_checkout_session(client, params,
-  idempotency_key: "checkout_123"
-)
+{:ok, result} =
+  PolarExpress.Services.EventsService.ingest_events(client, %{
+    events: [
+      %{name: "api_call", external_customer_id: "user_123", external_id: "req_8f1c"}
+    ]
+  })
+
+result.inserted   #=> 1
+result.duplicates #=> 0
 ```
 
 ## Next Steps

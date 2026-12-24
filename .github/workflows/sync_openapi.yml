@@ -23,8 +23,9 @@ jobs:
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: "1.19"
-          otp-version: "27"
+          # Matches CI's lint leg, so generated code formats the same way.
+          elixir-version: "1.20"
+          otp-version: "29"
 
       - name: Cache deps
         uses: actions/cache@v4
@@ -32,9 +33,9 @@ jobs:
           path: |
             deps
             _build
-          key: ${{ runner.os }}-mix-1.19-27-${{ hashFiles('mix.lock') }}
+          key: ${{ runner.os }}-mix-1.20-29-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-mix-1.19-27-
+            ${{ runner.os }}-mix-1.20-29-
 
       - name: Install dependencies
         run: mix deps.get
@@ -63,9 +64,13 @@ jobs:
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           echo "hash=$(sha256sum priv/openapi/openapi.json | cut -c1-8)" >> "$GITHUB_OUTPUT"
 
+      # A PR that GITHUB_TOKEN opens needs a person to approve its CI run. Set the
+      # SYNC_PR_TOKEN secret (a fine-grained token with contents and pull requests
+      # write access to this repo) and the PR's CI runs on its own.
       - name: Create PR if artifacts changed
         uses: peter-evans/create-pull-request@v6
         with:
+          token: ${{ secrets.SYNC_PR_TOKEN || secrets.GITHUB_TOKEN }}
           commit-message: "chore: sync OpenAPI spec (${{ steps.spec.outputs.date }}, ${{ steps.spec.outputs.hash }})"
           title: "chore: sync OpenAPI spec (${{ steps.spec.outputs.date }})"
           body: |

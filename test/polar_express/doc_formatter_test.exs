@@ -83,6 +83,13 @@ defmodule PolarExpress.Generator.DocFormatterTest do
       refute result =~ "<"
     end
 
+    test "keeps placeholders in code spans" do
+      input = "Send <b>them</b> to `https://polar.sh/<org-slug>/orders/<order-id>/pay`"
+
+      assert DocFormatter.html_to_markdown(input) ==
+               "Send them to `https://polar.sh/<org-slug>/orders/<order-id>/pay`"
+    end
+
     test "handles complex mixed HTML" do
       input =
         "<p>Creates a new <code>charge</code>. See the <a href=\"/docs\">docs</a> for details.</p>"
@@ -191,12 +198,6 @@ defmodule PolarExpress.Generator.DocFormatterTest do
       assert result =~ "Nullable."
     end
 
-    test "includes expandable" do
-      prop = %{name: "customer", description: "The customer.", expandable: true}
-      result = DocFormatter.format_property_doc(prop)
-      assert result =~ "Expandable."
-    end
-
     test "includes deprecated" do
       prop = %{name: "old_field", description: "Old field.", deprecated: true}
       result = DocFormatter.format_property_doc(prop)
@@ -211,7 +212,6 @@ defmodule PolarExpress.Generator.DocFormatterTest do
         enum: ["a", "b"],
         max_length: 100,
         nullable: true,
-        expandable: true,
         deprecated: true
       }
 
@@ -221,7 +221,6 @@ defmodule PolarExpress.Generator.DocFormatterTest do
       assert result =~ "Possible values: `a`, `b`."
       assert result =~ "Max length: 100."
       assert result =~ "Nullable."
-      assert result =~ "Expandable."
       assert result =~ "**Deprecated.**"
     end
 

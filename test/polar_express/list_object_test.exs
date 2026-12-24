@@ -22,7 +22,7 @@ defmodule PolarExpress.ListObjectTest do
       client = PolarExpress.client("polar_test_123")
       items = page |> ListObject.auto_paging_stream(client, "/v1/customers/") |> Enum.to_list()
 
-      assert length(items) == 2
+      assert [_, _] = items
       assert %{"id" => "cust_1"} = hd(items)
     end
 
@@ -53,7 +53,7 @@ defmodule PolarExpress.ListObjectTest do
       client = PolarExpress.client("polar_test_123")
       items = page |> ListObject.auto_paging_stream(client, "/v1/customers/") |> Enum.to_list()
 
-      assert length(items) == 3
+      assert [_, _, _] = items
       assert Enum.map(items, & &1["id"]) == ["cust_1", "cust_2", "cust_3"]
       assert Process.get(:page_call) == 1
     end
@@ -101,9 +101,9 @@ defmodule PolarExpress.ListObjectTest do
       assert Process.get(:page_call) == 2
     end
 
-    test "stops on error response" do
+    test "raises when a later page cannot be fetched" do
       PolarExpress.Test.stub(fn _req ->
-        {500, [], ~s({"error": {"message": "Internal error"}})}
+        {500, [], ~s({"error": "InternalServerError", "detail": "Internal error"})}
       end)
 
       page = %ListObject{
@@ -112,11 +112,12 @@ defmodule PolarExpress.ListObjectTest do
       }
 
       client = PolarExpress.client("polar_test_123", max_retries: 0)
-      items = page |> ListObject.auto_paging_stream(client, "/v1/customers/") |> Enum.to_list()
+      stream = ListObject.auto_paging_stream(page, client, "/v1/customers/")
 
-      # Only gets the first page's items, stops gracefully on error
-      assert length(items) == 1
-      assert hd(items)["id"] == "cust_1"
+      error =
+        assert_raise PolarExpress.Error, "Internal error", fn -> Enum.to_list(stream) end
+
+      assert error.http_status == 500
     end
 
     test "laziness -- Enum.take does not exhaust all pages" do
@@ -145,9 +146,22 @@ defmodule PolarExpress.ListObjectTest do
       # Take only 4 items from a large stream -- should not fetch all pages
       items = page |> ListObject.auto_paging_stream(client, "/v1/customers/") |> Enum.take(4)
 
-      assert length(items) == 4
-      # Stream.unfold evaluates one-ahead, but should not run unbounded
-      assert Process.get(:page_call) <= 2
+      assert [_, _, _, _] = items
+      assert Process.get(:page_call) == 1
+    end
+
+    test "does not fetch a page until the stream reaches it" do
+      PolarExpress.Test.stub(fn _req -> flunk("should not fetch another page") end)
+
+      page = %ListObject{
+        items: [%{"id" => "cust_1"}, %{"id" => "cust_2"}],
+        pagination: %{total_count: 4, max_page: 2}
+      }
+
+      client = PolarExpress.client("polar_test_123")
+      items = page |> ListObject.auto_paging_stream(client, "/v1/customers/") |> Enum.take(2)
+
+      assert Enum.map(items, & &1["id"]) == ["cust_1", "cust_2"]
     end
 
     test "nil pagination defaults to single page" do
@@ -163,7 +177,99 @@ defmodule PolarExpress.ListObjectTest do
       client = PolarExpress.client("polar_test_123")
       items = page |> ListObject.auto_paging_stream(client, "/v1/customers/") |> Enum.to_list()
 
-      assert length(items) == 1
+      assert [_] = items
     end
+  end
+
+  describe "auto_paging_stream/4 with a page returned by Client.request" do
+    test "later pages keep the original params, item type and api_key, starting after the requested page" do
+      test_pid = self()
+
+      PolarExpress.Test.stub(fn %{url: url, headers: headers} ->
+        query = url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
+        send(test_pid, {:request, query, List.keyfind(headers, "authorization", 0)})
+        list_response("cust_" <> query["page"], %{"total_count" => 3, "max_page" => 3})
+      end)
+
+      client = PolarExpress.client("polar_test_123")
+
+      {:ok, page} =
+        PolarExpress.Client.request(client, :get, "/v1/customers/",
+          params: %{page: 2, limit: 1},
+          resource: PolarExpress.Test.Fixtures.Customer,
+          api_key: "polar_other"
+        )
+
+      items = page |> ListObject.auto_paging_stream(client, "/v1/customers/") |> Enum.to_list()
+
+      assert [
+               %PolarExpress.Test.Fixtures.Customer{id: "cust_2"},
+               %PolarExpress.Test.Fixtures.Customer{id: "cust_3"}
+             ] = items
+
+      auth = {"authorization", "Bearer polar_other"}
+      assert_received {:request, %{"page" => "2", "limit" => "1"}, ^auth}
+      assert_received {:request, %{"page" => "3", "limit" => "1"}, ^auth}
+      refute_received {:request, _, _}
+    end
+
+    test "caller params override the original ones key by key, sending page only once" do
+      test_pid = self()
+
+      PolarExpress.Test.stub(fn %{url: url} ->
+        query = URI.parse(url).query
+        send(test_pid, {:query, query |> URI.query_decoder() |> Enum.sort()})
+        list_response("cust_1", %{"total_count" => 2, "max_page" => 2})
+      end)
+
+      client = PolarExpress.client("polar_test_123")
+
+      {:ok, page} =
+        PolarExpress.Client.request(client, :get, "/v1/customers/",
+          params: %{page: 1, limit: 1, query: "a"}
+        )
+
+      assert_received {:query, _}
+
+      page
+      |> ListObject.auto_paging_stream(client, "/v1/customers/", params: %{"limit" => 5})
+      |> Stream.run()
+
+      assert_received {:query, [{"limit", "5"}, {"page", "2"}, {"query", "a"}]}
+    end
+
+    test "does not expose the request options when inspected" do
+      PolarExpress.Test.stub(fn _req ->
+        list_response("cust_1", %{"total_count" => 1, "max_page" => 1})
+      end)
+
+      client = PolarExpress.client("polar_test_123")
+
+      {:ok, page} =
+        PolarExpress.Client.request(client, :get, "/v1/customers/", api_key: "polar_secret")
+
+      refute inspect(page) =~ "polar_secret"
+    end
+
+    test "follows cursor pagination by page number until has_next_page is false" do
+      PolarExpress.Test.stub(fn %{url: url} ->
+        case URI.parse(url).query do
+          nil -> list_response("evt_1", %{"has_next_page" => true})
+          "page=2" -> list_response("evt_2", %{"has_next_page" => true})
+          "page=3" -> list_response("evt_3", %{"has_next_page" => false})
+        end
+      end)
+
+      client = PolarExpress.client("polar_test_123")
+      {:ok, page} = PolarExpress.Client.request(client, :get, "/v1/events/")
+
+      items = page |> ListObject.auto_paging_stream(client, "/v1/events/") |> Enum.to_list()
+
+      assert Enum.map(items, & &1["id"]) == ["evt_1", "evt_2", "evt_3"]
+    end
+  end
+
+  defp list_response(id, pagination) do
+    {200, [], JSON.encode!(%{"items" => [%{"id" => id}], "pagination" => pagination})}
   end
 end

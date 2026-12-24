@@ -37,9 +37,11 @@ defmodule PolarExpress do
   ## Supported Client Options
 
     * `:api_key` - Polar API key (required)
-    * `:server` - API environment: `:production` or `:sandbox` (default: `:production`)
+    * `:server` - API environment: `:production` or `:sandbox` (default: `:production`).
+      Any other value raises `ArgumentError`.
+    * `:base_url` - API base URL; takes precedence over the one `:server` implies
     * `:api_version` - Polar API version sent as `Polar-Version`
-      (default: `PolarExpress.ApiVersion.version/0`)
+      (default: `PolarExpress.APIVersion.version/0`)
     * `:max_retries` - Maximum retry attempts (default: 2)
     * `:timeout_ms` - Request timeout in ms (default: 30_000)
     * `:finch` - Custom Finch instance name (default: `PolarExpress.Finch`)
@@ -48,7 +50,7 @@ defmodule PolarExpress do
 
   Polar versions its API by date (`YYYY-MM`), and the version applies to
   requests, responses and webhook payloads. Each PolarExpress release is
-  generated from one version, `PolarExpress.ApiVersion.version/0`, and sends it
+  generated from one version, `PolarExpress.APIVersion.version/0`, and sends it
   as the `Polar-Version` header so the typed structs match what the server
   returns.
 
@@ -161,14 +163,24 @@ defmodule PolarExpress do
     end
   end
 
-  # Derive base_url from the :server option if not explicitly set.
+  # Derive base_url from :server unless :base_url is given. `server: nil` means
+  # unset.
   defp resolve_base_url(opts) do
+    opts = if opts[:server], do: opts, else: Keyword.delete(opts, :server)
+
     if Keyword.has_key?(opts, :base_url) do
       opts
     else
-      case Keyword.get(opts, :server) do
-        :sandbox -> Keyword.put(opts, :base_url, "https://sandbox-api.polar.sh")
-        _ -> opts
+      case Keyword.get(opts, :server, :production) do
+        :production ->
+          opts
+
+        :sandbox ->
+          Keyword.put(opts, :base_url, "https://sandbox-api.polar.sh")
+
+        server ->
+          raise ArgumentError,
+                "expected :server to be :production or :sandbox, got: #{inspect(server)}"
       end
     end
   end

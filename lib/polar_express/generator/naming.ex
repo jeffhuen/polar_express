@@ -2,15 +2,14 @@ defmodule PolarExpress.Generator.Naming do
   @moduledoc false
 
   @doc """
-  Build a resource module name.
+  Source-code name of the module generated for a component schema. Hyphens are
+  invalid in module names and are dropped.
 
-      iex> resource_module("PaymentIntent", "")
-      PolarExpress.Resources.PaymentIntent
-      iex> resource_module("Person", "V2.Core.Accounts")
-      PolarExpress.Resources.V2.Core.Accounts.Person
+      iex> schema_module("Benefit-Input")
+      "PolarExpress.Schemas.BenefitInput"
   """
-  def resource_module(class_name, package) do
-    build_module(PolarExpress.Resources, class_name, package)
+  def schema_module(schema_name) do
+    "PolarExpress.Schemas.#{String.replace(schema_name, "-", "")}"
   end
 
   @doc """
@@ -108,23 +107,11 @@ defmodule PolarExpress.Generator.Naming do
   @doc """
   Build a namespace parent module name for service aggregation.
 
-      iex> namespace_service_module("Billing")
-      PolarExpress.Services.BillingService
+      iex> namespace_service_module("CustomerPortal")
+      PolarExpress.Services.CustomerPortalService
   """
   def namespace_service_module(package) do
-    # For "Billing" -> PolarExpress.Services.BillingService
-    # For "TestHelpers.Issuing" -> PolarExpress.Services.TestHelpers.IssuingService
-    parts = String.split(package, ".")
-    {parents, [leaf]} = Enum.split(parts, -1)
-
-    base =
-      if parents == [] do
-        PolarExpress.Services
-      else
-        Module.concat([PolarExpress.Services | Enum.map(parents, &String.to_atom/1)])
-      end
-
-    Module.concat(base, "#{leaf}Service")
+    Module.concat(PolarExpress.Services, "#{package}Service")
   end
 
   # -- Private ----------------------------------------------------------------

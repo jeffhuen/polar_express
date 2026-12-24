@@ -77,9 +77,10 @@ defmodule PolarExpress.Generator.DocFormatter do
     end)
   end
 
+  # Keeps code spans, where `<...>` is a placeholder and not a tag.
   defp strip_remaining_tags(text) do
     if String.contains?(text, "<") do
-      Regex.replace(~r/<[^>]*>/, text, "")
+      Regex.replace(~r/(`{1,2}[^`\n]+`{1,2})|<[^>]*>/, text, "\\1")
     else
       text
     end
@@ -118,7 +119,7 @@ defmodule PolarExpress.Generator.DocFormatter do
   Format a property map into an annotated documentation line for `@typedoc` tables.
 
   Input: map with keys `:name`, `:description`, `:enum`, `:format`, `:nullable`,
-         `:max_length`, `:deprecated`, `:expandable`.
+         `:max_length`, `:deprecated`.
   Output: `"description. Format: label. Possible values: \\`a\\`, \\`b\\`. Nullable."`
   """
   def format_property_doc(prop) when is_map(prop) do
@@ -128,7 +129,6 @@ defmodule PolarExpress.Generator.DocFormatter do
     |> append_enum(prop)
     |> append_max_length(prop)
     |> append_bool_flag(prop, :nullable, "Nullable.")
-    |> append_bool_flag(prop, :expandable, "Expandable.")
     |> append_bool_flag(prop, :deprecated, "**Deprecated.**")
     |> Enum.reverse()
     |> case do
@@ -248,7 +248,7 @@ defmodule PolarExpress.Generator.DocFormatter do
   @doc """
   Build a `@typedoc` field table from a list of property maps.
   Each property should have at least `:name` and optionally `:description`,
-  `:enum`, `:format`, `:nullable`, `:max_length`, `:expandable`, `:deprecated`.
+  `:enum`, `:format`, `:nullable`, `:max_length`, `:deprecated`.
   Returns `nil` if no properties have documentation.
   """
   def build_typedoc_table(properties) when is_list(properties) do

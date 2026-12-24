@@ -147,6 +147,44 @@ defmodule PolarExpress.WebhookTest do
     end
   end
 
+  describe "signing schemes" do
+    # The example from the Standard Webhooks specification, signed with the
+    # Base64-decoded secret, and the same content signed with the whole secret
+    # string as the key (computed with `:crypto` directly).
+    @vector_secret "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+    @vector_payload ~s({"test": 2432232314})
+    @standard_signature "g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    @full_secret_signature "TcxlhK9b6UD6iVI1ZU2tTqp8PEVfYRseNNfa6b+LcUg="
+
+    defp verify_vector(signature, secret \\ @vector_secret) do
+      headers = %{
+        "webhook-id" => "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp" => "1614265330",
+        "webhook-signature" => "v1,#{signature}"
+      }
+
+      Webhook.verify_headers(@vector_payload, headers, secret, tolerance: 10_000_000_000)
+    end
+
+    test "accepts a Standard Webhooks signature (Base64-decoded secret as key)" do
+      assert :ok = verify_vector(@standard_signature)
+    end
+
+    test "accepts a signature keyed with the full secret string" do
+      assert :ok = verify_vector(@full_secret_signature)
+    end
+
+    test "rejects a truncated signature" do
+      assert {:error, %Error{type: :signature_verification_error}} =
+               verify_vector(binary_part(@standard_signature, 0, 20))
+    end
+
+    test "rejects an empty secret" do
+      assert {:error, %Error{message: "Secret can't be empty"}} =
+               verify_vector(@standard_signature, "")
+    end
+  end
+
   describe "compute_signature/4" do
     test "produces deterministic HMAC-SHA256 base64" do
       sig = Webhook.compute_signature("msg_1", 1_614_556_800, "test", "secret")

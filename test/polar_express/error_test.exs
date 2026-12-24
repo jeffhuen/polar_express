@@ -21,10 +21,10 @@ defmodule PolarExpress.ErrorTest do
     end
 
     test "parses a 404 not found error" do
-      body = JSON.encode!(%{"type" => "ResourceNotFound", "detail" => "Resource not found"})
+      body = JSON.encode!(%{"error" => "ResourceNotFound", "detail" => "Resource not found"})
       error = Error.from_response(404, body, [])
 
-      assert error.type == :resource_not_found
+      assert error.type == :not_found_error
       assert error.detail == "Resource not found"
       assert error.error_code == "ResourceNotFound"
     end
@@ -50,13 +50,14 @@ defmodule PolarExpress.ErrorTest do
       assert error.retry_after == 2.5
     end
 
-    test "parses domain error types from response body" do
+    test "keeps Polar's error name in error_code and types by status" do
       body =
-        JSON.encode!(%{"type" => "AlreadyCanceledSubscription", "detail" => "Already canceled"})
+        JSON.encode!(%{"error" => "AlreadyCanceledSubscription", "detail" => "Already canceled"})
 
-      error = Error.from_response(400, body, [])
+      error = Error.from_response(403, body, [])
 
-      assert error.type == :already_canceled_subscription
+      assert error.type == :forbidden_error
+      assert error.error_code == "AlreadyCanceledSubscription"
       assert error.detail == "Already canceled"
     end
 
@@ -86,6 +87,50 @@ defmodule PolarExpress.ErrorTest do
     end
   end
 
+  describe "from_response/3 with Polar error bodies" do
+    test "a struct without a message still has an exception message" do
+      assert Exception.message(%Error{}) == "Polar API error"
+    end
+
+    test "renders a validation detail list as the message and keeps its structure" do
+      detail = [
+        %{"loc" => ["body", "email"], "msg" => "field required", "type" => "missing"},
+        %{"loc" => ["body", "items", 0], "msg" => "not an object", "type" => "dict_type"}
+      ]
+
+      body = JSON.encode!(%{"error" => "RequestValidationError", "detail" => detail})
+      error = Error.from_response(422, body, [])
+
+      assert error.type == :validation_error
+      assert error.message == "body.email: field required; body.items.0: not an object"
+      assert error.detail == detail
+    end
+
+    test "always has a readable message" do
+      for body <- ["", "<html>Bad Gateway</html>", "[1, 2]", ~s("oops"), "null", "{}"] do
+        error = Error.from_response(502, body, [])
+
+        assert error.type == :api_error
+        assert error.message == "Polar API request failed with HTTP status 502"
+        assert error.http_body == body
+      end
+    end
+
+    test "uses the OAuth error description" do
+      body = JSON.encode!(%{"error" => "invalid_grant", "error_description" => "Code expired"})
+      error = Error.from_response(400, body, [])
+
+      assert error.message == "Code expired"
+      assert error.error_code == "invalid_grant"
+    end
+  end
+
+  test "can be raised as an exception" do
+    body = JSON.encode!(%{"error" => "ResourceNotFound", "detail" => "Not found"})
+
+    assert_raise Error, "Not found", fn -> raise Error.from_response(404, body, []) end
+  end
+
   describe "connection_error/1" do
     test "creates a connection error" do
       error = Error.connection_error("Connection refused")
@@ -110,6 +155,10 @@ defmodule PolarExpress.ErrorTest do
     test "500+ server errors are retryable" do
       assert Error.retryable?(%Error{http_status: 500})
       assert Error.retryable?(%Error{http_status: 503})
+    end
+
+    test "errors without an HTTP response are not retryable" do
+      refute Error.retryable?(Error.signature_verification_error("Bad signature"))
     end
 
     test "429 rate limit errors are retryable" do

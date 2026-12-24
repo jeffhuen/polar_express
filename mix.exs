@@ -2,7 +2,7 @@ defmodule PolarExpress.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/jeffhuen/polar_express"
-  @version "0.3.0-dev"
+  @version "0.4.0-dev"
 
   def project do
     [
@@ -18,7 +18,6 @@ defmodule PolarExpress.MixProject do
         threshold: 50,
         ignore_modules: [
           ~r/^PolarExpress\.Services\./,
-          ~r/^PolarExpress\.Resources\./,
           ~r/^PolarExpress\.Params\./,
           ~r/^PolarExpress\.Generator\./
         ]
@@ -101,7 +100,7 @@ defmodule PolarExpress.MixProject do
         "guides/webhooks.md",
         "guides/testing.md",
         "guides/telemetry.md",
-        "guides/upgrading-to-0.3.md",
+        "guides/upgrading-to-0.4.md",
         "CHANGELOG.md"
       ],
       groups_for_extras: [
@@ -111,7 +110,7 @@ defmodule PolarExpress.MixProject do
           "guides/webhooks.md",
           "guides/testing.md",
           "guides/telemetry.md",
-          "guides/upgrading-to-0.3.md"
+          "guides/upgrading-to-0.4.md"
         ]
       ],
       groups_for_modules: [
@@ -121,7 +120,8 @@ defmodule PolarExpress.MixProject do
         Webhooks: [PolarExpress.Webhook, PolarExpress.WebhookPlug],
         OAuth: [PolarExpress.OAuth],
         Services: ~r/PolarExpress\.Services\./,
-        Resources: ~r/PolarExpress\.Resources\./,
+        Schemas: ~r/PolarExpress\.Schemas\./,
+        "Webhook Events": ~r/PolarExpress\.(Events|Resources)/,
         Params: ~r/PolarExpress\.Params\./
       ]
     ]

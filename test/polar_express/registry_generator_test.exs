@@ -11,7 +11,7 @@ defmodule PolarExpress.Generator.RegistryGeneratorTest do
       generate("2027-01")
       |> Enum.find(fn {path, _} -> path == "lib/polar_express/api_version.ex" end)
 
-    assert content =~ ~s(@version "2027-01")
+    assert content =~ ~s(def version, do: "2027-01")
   end
 
   test "refuses to generate a version Polar would reject with 404" do
