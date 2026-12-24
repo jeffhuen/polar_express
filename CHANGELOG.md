@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.1] - 2026-12-24
+
+No breaking changes.
+
+### Added
+
+- Add the `dispute.created` and `dispute.updated` webhook events. Their `data` is a `PolarExpress.Schemas.Dispute` struct instead of a plain map ([0.3.1])
+- Add `id_token_signed_response_alg` to the OAuth client create and update params ([0.3.1])
+- Add the `trial_ended` subscription status, the `retry_payment_alert` payment trigger, and the `catalogs:read`, `catalogs:write` and `identity_tokens:write` scopes ([0.3.1])
+- Add the `RefundPaymentAlreadyRefundedByStripe` schema ([0.3.1])
+
+### Changed
+
+- Regenerate the SDK from the 2026-12-24 revision of the Polar `2026-10` spec. `client_id` and `client_secret` are now optional when you revoke an OAuth token, and the organization `socials` field is deprecated ([0.3.1])
+
+### Fixed
+
+- Keep `<placeholder>` text in generated docs, such as the order payment URL in `OrdersService` ([0.3.1])
+
 ## [0.3.0] - 2026-12-24
 
 ### Breaking
@@ -213,6 +232,7 @@ _Initial release._
 - Add list pagination, raw requests, streaming requests, retries, telemetry, OAuth, webhooks, and test stubs ([`693a87e`])
 - Add Finch-backed HTTP client and RustyJSON-backed JSON decoding ([`693a87e`])
 
+[0.3.1]: https://github.com/jeffhuen/polar_express/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/jeffhuen/polar_express/compare/0.2.5...0.3.0
 [0.2.5]: https://github.com/jeffhuen/polar_express/compare/0.2.4...0.2.5
 [0.2.4]: https://github.com/jeffhuen/polar_express/compare/0.2.3...0.2.4

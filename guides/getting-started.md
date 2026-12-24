@@ -33,7 +33,7 @@ Add `polar_express` to your dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:polar_express, "~> 0.3.0"}
+    {:polar_express, "~> 0.3.1"}
   ]
 end
 ```
