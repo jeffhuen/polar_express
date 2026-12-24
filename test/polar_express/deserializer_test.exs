@@ -19,7 +19,7 @@ defmodule PolarExpress.DeserializerTest do
 
       result = Deserializer.cast(data)
       assert %PolarExpress.ListObject{} = result
-      assert length(result.items) == 2
+      assert [_, _] = result.items
       assert result.pagination.total_count == 42
       assert result.pagination.max_page == 5
       assert %{"id" => "cust_1", "name" => "Alice"} = hd(result.items)
@@ -41,6 +41,13 @@ defmodule PolarExpress.DeserializerTest do
       assert result.pagination.max_page == 0
     end
 
+    test "preserves cursor pagination" do
+      data = %{"items" => [%{"id" => "evt_1"}], "pagination" => %{"has_next_page" => true}}
+
+      assert Deserializer.cast(data).pagination ==
+               %{total_count: nil, max_page: nil, has_next_page: true}
+    end
+
     test "recursively casts items that are paginated lists" do
       data = %{
         "items" => [
@@ -54,7 +61,7 @@ defmodule PolarExpress.DeserializerTest do
 
       result = Deserializer.cast(data)
       assert %PolarExpress.ListObject{} = result
-      assert length(result.items) == 1
+      assert [_] = result.items
       nested = hd(result.items)
       assert %PolarExpress.ListObject{} = nested
       assert %{"id" => "nested_1"} = hd(nested.items)
@@ -233,7 +240,7 @@ defmodule PolarExpress.DeserializerTest do
       result = Deserializer.cast(data, resource: F.Customer)
 
       assert %PolarExpress.ListObject{} = result
-      assert length(result.items) == 2
+      assert [_, _] = result.items
 
       assert [
                %F.Customer{} = c1,
@@ -521,7 +528,7 @@ defmodule PolarExpress.DeserializerTest do
       ]
 
       result = Deserializer.cast(data)
-      assert length(result) == 3
+      assert [_, _, _] = result
       assert %{"id" => "cust_1"} = Enum.at(result, 0)
       assert %{"id" => "cust_2"} = Enum.at(result, 1)
       assert "a_string" == Enum.at(result, 2)
@@ -536,7 +543,7 @@ defmodule PolarExpress.DeserializerTest do
       ]
 
       result = Deserializer.cast(data)
-      assert length(result) == 1
+      assert [_] = result
       assert %PolarExpress.ListObject{} = hd(result)
     end
   end

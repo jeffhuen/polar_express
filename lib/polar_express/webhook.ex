@@ -9,6 +9,14 @@ defmodule PolarExpress.Webhook do
     * `webhook-timestamp` — Unix epoch seconds
     * `webhook-signature` — `v1,<base64>` HMAC-SHA256 signature
 
+  ## Signing secrets
+
+  Polar secrets generated on or after 2026-09-08 sign with the Standard Webhooks
+  scheme: the HMAC key is the Base64-decoded part after the `whsec_` prefix.
+  Older secrets use the whole secret string, prefix included, as the key.
+  A signature made with either key is accepted, so pass the secret exactly as
+  Polar shows it.
+
   ## Usage
 
       headers = %{
@@ -56,7 +64,7 @@ defmodule PolarExpress.Webhook do
 
     * `payload` - Raw request body (binary string, NOT parsed JSON)
     * `headers` - Standard Webhooks headers (see `t:headers/0`)
-    * `secret` - Webhook endpoint signing secret (`whsec_...`)
+    * `secret` - Webhook endpoint signing secret (`whsec_...`), as shown by Polar
     * `opts` - See `t:verify_opts/0`
 
   ## Examples
@@ -109,10 +117,10 @@ defmodule PolarExpress.Webhook do
   @doc """
   Verify Standard Webhooks headers without constructing the event.
 
-  Checks the required headers are present, the timestamp is within the
-  tolerance window (bidirectional — rejects both stale and future-dated
-  events), and at least one `v1` signature matches the expected
-  HMAC-SHA256 using constant-time comparison.
+  Checks the secret is not empty, the required headers are present, the
+  timestamp is within the tolerance window (bidirectional — rejects both stale
+  and future-dated events), and at least one `v1` signature matches an expected
+  HMAC-SHA256 (see "Signing secrets" above) using constant-time comparison.
 
   ## Parameters
 
@@ -130,7 +138,8 @@ defmodule PolarExpress.Webhook do
     timestamp_str = headers["webhook-timestamp"]
     sig_header = headers["webhook-signature"]
 
-    with :ok <- validate_required_headers(msg_id, timestamp_str, sig_header),
+    with :ok <- validate_secret(secret),
+         :ok <- validate_required_headers(msg_id, timestamp_str, sig_header),
          {:ok, timestamp} <- parse_timestamp(timestamp_str),
          {:ok, signatures} <- parse_signatures(sig_header),
          :ok <- verify_timestamp(timestamp, tolerance) do
@@ -139,25 +148,30 @@ defmodule PolarExpress.Webhook do
   end
 
   @doc """
-  Compute the expected Base64-encoded HMAC-SHA256 signature for a payload.
+  Compute a Base64-encoded HMAC-SHA256 signature for a payload.
 
   The signed content follows the Standard Webhooks format:
 
       "{msg_id}.{timestamp}.{payload}"
 
-  The secret is used as raw bytes (Polar-specific — they pass the full secret
-  string including the `whsec_` prefix as the HMAC key, rather than
-  Base64-decoding it as the Standard Webhooks spec suggests).
+  `key` is used as the raw HMAC key. Passing the full secret string produces
+  the signature of Polar's original scheme, which verification accepts for any
+  secret, so this is convenient for signing test requests.
   """
-  @spec compute_signature(String.t(), integer(), binary(), String.t()) :: String.t()
-  def compute_signature(msg_id, timestamp, payload, secret) do
+  @spec compute_signature(String.t(), integer(), binary(), binary()) :: String.t()
+  def compute_signature(msg_id, timestamp, payload, key) do
     signed_content = "#{msg_id}.#{timestamp}.#{payload}"
 
-    :crypto.mac(:hmac, :sha256, secret, signed_content)
+    :crypto.mac(:hmac, :sha256, key, signed_content)
     |> Base.encode64()
   end
 
   # -- Private ----------------------------------------------------------------
+
+  defp validate_secret(""),
+    do: {:error, Error.signature_verification_error("Secret can't be empty")}
+
+  defp validate_secret(_), do: :ok
 
   defp validate_required_headers(nil, _, _),
     do: {:error, Error.signature_verification_error("Missing webhook-id header")}
@@ -217,9 +231,12 @@ defmodule PolarExpress.Webhook do
   end
 
   defp verify_signature(msg_id, timestamp, payload, secret, signatures) do
-    expected = compute_signature(msg_id, timestamp, payload, secret)
+    expected =
+      Enum.map(hmac_keys(secret), &compute_signature(msg_id, timestamp, payload, &1))
 
-    if Enum.any?(signatures, &secure_compare(&1, expected)) do
+    matches? = fn signature -> Enum.any?(expected, &secure_compare(signature, &1)) end
+
+    if Enum.any?(signatures, matches?) do
       :ok
     else
       {:error,
@@ -229,17 +246,21 @@ defmodule PolarExpress.Webhook do
     end
   end
 
-  # Constant-time string comparison to prevent timing attacks.
-  defp secure_compare(a, b) when byte_size(a) != byte_size(b), do: false
+  # Mirrors `hmacKeys` in Polar's official TypeScript SDK: the full secret string,
+  # plus the Base64-decoded part after `whsec_` (Standard Webhooks) when it decodes.
+  defp hmac_keys(secret) do
+    encoded =
+      case secret do
+        "whsec_" <> rest -> rest
+        _ -> secret
+      end
 
-  defp secure_compare(a, b) do
-    a_bytes = :binary.bin_to_list(a)
-    b_bytes = :binary.bin_to_list(b)
-
-    result =
-      Enum.zip(a_bytes, b_bytes)
-      |> Enum.reduce(0, fn {x, y}, acc -> Bitwise.bor(acc, Bitwise.bxor(x, y)) end)
-
-    result == 0
+    case Base.decode64(encoded, ignore: :whitespace, padding: false) do
+      {:ok, decoded} when decoded != "" -> [secret, decoded]
+      _ -> [secret]
+    end
   end
+
+  # Constant-time comparison; `:crypto.hash_equals/2` requires equal sizes.
+  defp secure_compare(a, b), do: byte_size(a) == byte_size(b) and :crypto.hash_equals(a, b)
 end

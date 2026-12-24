@@ -7,7 +7,9 @@ if Code.ensure_loaded?(Plug.Conn) do
     (`webhook-id`, `webhook-timestamp`, `webhook-signature`), deserializes the
     event, and assigns it to `conn.assigns.polar_express_event`.
 
-    Returns 400 on verification failure.
+    Returns 400 on verification failure or if the body cannot be read, and 413 if
+    the body is larger than `Plug.Conn.read_body/2` reads in one call (8 MB). In
+    each case the connection is halted.
 
     ## Setup
 
@@ -62,27 +64,35 @@ if Code.ensure_loaded?(Plug.Conn) do
     end
 
     defp verify_and_assign(conn, opts) do
+      case read_body(conn) do
+        {:ok, body, conn} -> verify_body(conn, body, opts)
+        {:more, _partial, conn} -> reject(conn, 413, "Webhook payload too large")
+        {:error, _reason} -> reject(conn, 400, "Could not read webhook payload")
+      end
+    end
+
+    defp verify_body(conn, body, opts) do
       secret = resolve_secret(opts)
       tolerance = Keyword.get(opts, :tolerance, 300)
 
-      with {:ok, body, conn} <- read_body(conn),
-           {:ok, headers} <- extract_webhook_headers(conn),
+      with {:ok, headers} <- extract_webhook_headers(conn),
            {:ok, event} <-
              PolarExpress.Webhook.construct_event(body, headers, secret, tolerance: tolerance) do
         assign(conn, :polar_express_event, event)
       else
         {:error, %PolarExpress.Error{message: message}} ->
-          conn
-          |> put_resp_content_type("text/plain")
-          |> send_resp(400, message || "Webhook verification failed")
-          |> halt()
+          reject(conn, 400, message)
 
         {:error, :missing_headers} ->
-          conn
-          |> put_resp_content_type("text/plain")
-          |> send_resp(400, "Missing required Standard Webhooks headers")
-          |> halt()
+          reject(conn, 400, "Missing required Standard Webhooks headers")
       end
+    end
+
+    defp reject(conn, status, message) do
+      conn
+      |> put_resp_content_type("text/plain")
+      |> send_resp(status, message)
+      |> halt()
     end
 
     defp extract_webhook_headers(conn) do

@@ -5,6 +5,11 @@ defmodule PolarExpress.WebhookPlugTest do
 
   alias PolarExpress.{Webhook, WebhookPlug}
 
+  defmodule FailingBodyAdapter do
+    def read_req_body(_state, _opts), do: {:error, :timeout}
+    def send_resp(state, _status, _headers, body), do: {:ok, body, state}
+  end
+
   @secret "whsec_test_plug_secret"
   @msg_id "msg_plug_test_123"
   @path "/webhook/polar"
@@ -139,6 +144,24 @@ defmodule PolarExpress.WebhookPlugTest do
 
       assert conn.halted
       assert conn.status == 400
+    end
+
+    test "returns 413 and halts when the body is too large to read", %{opts: opts} do
+      conn =
+        conn(:post, @path, :binary.copy("a", 8_000_001))
+        |> WebhookPlug.call(opts)
+
+      assert conn.halted
+      assert conn.status == 413
+    end
+
+    test "returns 400 and halts when the body cannot be read", %{opts: opts} do
+      conn = %{signed_conn() | adapter: {FailingBodyAdapter, nil}}
+      conn = WebhookPlug.call(conn, opts)
+
+      assert conn.halted
+      assert conn.status == 400
+      refute Map.has_key?(conn.assigns, :polar_express_event)
     end
 
     test "passes through non-matching paths", %{opts: opts} do
