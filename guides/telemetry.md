@@ -5,10 +5,21 @@ you observability into latency, error rates, retry behavior, and more.
 
 ## Events
 
+Each request made with `PolarExpress.Client.request/4`, `raw_request/4` or
+`stream_request/6` (and so each service function) is a
+[`:telemetry.span/3`](https://hexdocs.pm/telemetry/telemetry.html#span/3):
+
 | Event | Measurements | Metadata |
 |-------|-------------|----------|
-| `[:polar_express, :request, :start]` | `system_time` | `method`, `path`, `server` |
-| `[:polar_express, :request, :stop]` | `duration` | `method`, `path`, `server`, `http_status`, `num_retries`, `request_id`, `error` (on failure) |
+| `[:polar_express, :request, :start]` | `system_time`, `monotonic_time` | `method`, `path`, `server` |
+| `[:polar_express, :request, :stop]` | `duration`, `monotonic_time` | `method`, `path`, `server`, `http_status`, `num_retries`, `request_id`, `error` (on failure) |
+| `[:polar_express, :request, :exception]` | `duration`, `monotonic_time` | `method`, `path`, `server`, `kind`, `reason`, `stacktrace` |
+
+Retries happen inside one span. `:exception` is emitted when the request raises,
+for example from your `stream_request/6` function.
+
+A streamed non-2xx response is delivered to your function rather than returned
+as an error, so its `:stop` event has the `http_status` but no `error`.
 
 ### Metadata Fields
 
@@ -25,6 +36,7 @@ you observability into latency, error rates, retry behavior, and more.
 ### Measurements
 
 - `system_time` — `:start` event wall-clock time (from `System.system_time()`)
+- `monotonic_time` — monotonic timestamp of the event
 - `duration` — elapsed time in native units (use `System.convert_time_unit/3`)
 
 ## Logging
@@ -37,10 +49,15 @@ defmodule MyApp.Telemetry do
   require Logger
 
   def setup do
-    :telemetry.attach("polar-logger", [:polar_express, :request, :stop], &handle_event/4, nil)
+    :telemetry.attach(
+      "polar-logger",
+      [:polar_express, :request, :stop],
+      &__MODULE__.handle_event/4,
+      nil
+    )
   end
 
-  defp handle_event(_event, %{duration: duration}, meta, _config) do
+  def handle_event(_event, %{duration: duration}, meta, _config) do
     ms = System.convert_time_unit(duration, :native, :millisecond)
     retries = if meta.num_retries > 0, do: " (#{meta.num_retries} retries)", else: ""
 
@@ -73,7 +90,7 @@ Route telemetry to your metrics backend:
       meta.path
       |> String.split("/")
       |> Enum.map(fn seg ->
-        if String.match?(seg, ~r/^[a-z_]+$/) do seg else ":id" end
+        if String.match?(seg, ~r/\A(v1|[a-z_-]*)\z/), do: seg, else: ":id"
       end)
       |> Enum.join("/")
 

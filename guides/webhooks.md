@@ -15,8 +15,18 @@ specification. Each webhook request includes three HTTP headers:
 | `webhook-timestamp` | Unix epoch seconds when the event was sent |
 | `webhook-signature` | HMAC-SHA256 signature (`v1,<base64>`) |
 
-The signature is computed over `"{webhook-id}.{webhook-timestamp}.{body}"` using
-your webhook secret as the HMAC key.
+The signature is computed over `"{webhook-id}.{webhook-timestamp}.{body}"`.
+
+Which HMAC key Polar uses depends on when the secret was generated:
+
+| Secret generated | HMAC key |
+|------------------|----------|
+| On or after 2026-09-08 | The Base64-decoded part after `whsec_` (Standard Webhooks) |
+| Before 2026-09-08 | The whole secret string |
+
+PolarExpress accepts a signature made with either key, as Polar's official SDKs
+do. Pass the secret exactly as the Polar Dashboard shows it; do not strip the
+prefix or decode it yourself. An empty secret is rejected.
 
 ## WebhookPlug
 
@@ -121,9 +131,11 @@ end
 
 ### Verification Failures
 
-If the signature is invalid or the timestamp is stale, `WebhookPlug` responds
-with `400 Bad Request` and halts the connection. Your downstream plugs and
-controllers are never invoked.
+If the signature is invalid, the timestamp is stale, or the body cannot be read,
+`WebhookPlug` responds with `400 Bad Request`. A body larger than
+`Plug.Conn.read_body/2` reads in one call (8 MB) gets `413 Content Too Large`. In
+each case the connection is halted, so your downstream plugs and controllers are
+never invoked.
 
 ## Manual Verification
 

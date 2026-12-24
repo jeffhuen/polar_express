@@ -64,17 +64,20 @@ Return non-200 status codes to test error handling:
 ```elixir
 test "handles validation error" do
   PolarExpress.Test.stub(fn _ ->
-    {422, [],
-     ~s({"error": {"type": "validation_error", "message": "Invalid email address."}})}
+    detail = [%{"loc" => ["body", "email"], "msg" => "Invalid email address.", "type" => "value_error"}]
+    {422, [], JSON.encode!(%{"error" => "RequestValidationError", "detail" => detail})}
   end)
 
   client = PolarExpress.client("pk_test_123")
   {:error, err} = PolarExpress.Services.CustomersService.create_customer(client, %{email: "invalid"})
 
   assert err.type == :validation_error
-  assert err.message =~ "Invalid"
+  assert err.message == "body.email: Invalid email address."
 end
 ```
+
+Server errors and `429` responses are retried with backoff. Pass
+`max_retries: 0` to `PolarExpress.client/2` when a test stubs one of them.
 
 ## Process Isolation
 
