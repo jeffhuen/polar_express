@@ -111,30 +111,22 @@ defmodule PolarExpress.OverridesValidationTest do
 
     test "every resource has required fields", %{spec: spec} do
       for resource <- spec.resources do
-        assert is_binary(resource.schema_id),
-               "Resource missing schema_id: #{inspect(resource)}"
-
         assert is_binary(resource.class_name),
                "Resource missing class_name: #{inspect(resource)}"
 
         assert is_list(resource.operations),
                "Resource #{resource.class_name} has non-list operations"
-
-        assert is_list(resource.properties),
-               "Resource #{resource.class_name} has non-list properties"
       end
     end
 
-    test "no duplicate resource class_names among primary resources", %{spec: spec} do
-      primaries = Enum.filter(spec.resources, & &1.is_primary)
-
+    test "no duplicate resource class_names within a package", %{spec: spec} do
       duplicates =
-        primaries
+        spec.resources
         |> Enum.frequencies_by(fn r -> {r.package, r.class_name} end)
         |> Enum.filter(fn {_key, count} -> count > 1 end)
 
       assert duplicates == [],
-             "Duplicate primary resource class_names:\n" <>
+             "Duplicate resource class_names:\n" <>
                Enum.map_join(duplicates, "\n", fn {{pkg, cls}, count} ->
                  "  #{pkg}.#{cls} (#{count}x)"
                end)

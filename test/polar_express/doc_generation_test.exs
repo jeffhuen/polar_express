@@ -2,41 +2,14 @@ defmodule PolarExpress.DocGenerationTest do
   @moduledoc """
   Spot-checks that generated modules have proper documentation attributes.
   Validates @moduledoc, @doc, @spec, @typedoc on representative
-  modules across services, resources, params, and events.
+  modules across services, params, and events.
   """
   use ExUnit.Case, async: true
 
   alias Code.Typespec
-  alias Code.Typespec
   alias PolarExpress.Events.CheckoutCreated
   alias PolarExpress.Events.UnknownEvent
   alias PolarExpress.Generator.OpenAPI
-
-  describe "resource documentation" do
-    test "resource has @moduledoc from schema" do
-      {:docs_v1, _, _, _, moduledoc, _, _} = Code.fetch_docs(PolarExpress.Resources.Customers)
-
-      assert moduledoc != :hidden
-      assert moduledoc != :none
-      %{"en" => doc} = moduledoc
-      assert doc =~ "Customers"
-    end
-
-    test "resource has @typedoc on t()" do
-      {:docs_v1, _, _, _, _, _, docs} = Code.fetch_docs(PolarExpress.Resources.Customers)
-
-      type_docs =
-        Enum.filter(docs, fn
-          {{:type, :t, _}, _, _, _, _} -> true
-          _ -> false
-        end)
-
-      assert type_docs != []
-      [{{:type, :t, _}, _, _, typedoc, _}] = type_docs
-      assert typedoc != :hidden
-      assert typedoc != :none
-    end
-  end
 
   describe "service documentation" do
     test "service has @moduledoc" do

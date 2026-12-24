@@ -14,6 +14,33 @@ defmodule PolarExpressTest do
     assert client.base_url == "https://sandbox-api.polar.sh"
   end
 
+  test "client/1 with production server" do
+    client = PolarExpress.client("pk_test_123", server: :production)
+    assert client.base_url == "https://api.polar.sh"
+  end
+
+  test "an explicit base_url wins over :server" do
+    client =
+      PolarExpress.client("pk_test_123", server: :sandbox, base_url: "http://localhost:4000")
+
+    assert client.base_url == "http://localhost:4000"
+  end
+
+  test "unknown servers are rejected instead of falling back to production" do
+    for server <- [:sanbox, "sandbox"] do
+      assert_raise ArgumentError, ~r/:server/, fn ->
+        PolarExpress.client("pk_test_123", server: server)
+      end
+    end
+  end
+
+  test "a nil server means unset, and :server is unused beside an explicit base_url" do
+    assert PolarExpress.client("pk_test_123", server: nil).base_url == "https://api.polar.sh"
+
+    client = PolarExpress.client("pk_test_123", server: :test, base_url: "http://localhost")
+    assert client.base_url == "http://localhost"
+  end
+
   test "client/2 accepts options" do
     client =
       PolarExpress.client("pk_test_123",

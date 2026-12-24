@@ -36,7 +36,7 @@
           ~r"/deps/",
           ~r"/node_modules/",
           "lib/polar_express/schemas/",
-          "lib/polar_express/resources/"
+          "lib/polar_express/params/"
         ]
       },
       #
@@ -168,7 +168,7 @@
           {Credo.Check.Warning.UnusedStringOperation, []},
           {Credo.Check.Warning.UnusedTupleOperation, []},
           {Credo.Check.Warning.WrongTestFileExtension, []}
-        ],
+        ] ++ Enum.map(ExSlop.recommended_checks(), &{&1, []}),
         disabled: [
           #
           # Checks scheduled for next check update (opt-in for now)

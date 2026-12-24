@@ -13,14 +13,14 @@ with verified 1:1 feature parity to the official
 
 ### What's Included
 
-The **SDK layer** provides typed resource structs, typed request params, and
+The **SDK layer** provides response structs, typed request params, and
 auto-paging pagination — all generated from the spec with full documentation.
 The **client layer** handles HTTP execution via Finch with connection pooling,
 automatic retries, request encoding, response deserialization, and telemetry.
 
 Together, the complete Polar API surface is covered: 38 service modules,
-36 typed resource structs, 111 typed params modules, webhook signature
-verification, and automatic pagination.
+111 typed params modules, webhook signature verification, and automatic
+pagination.
 
 ## Installation
 
@@ -46,7 +46,7 @@ Add `polar_express` to your dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:polar_express, "~> 0.2.5"}
+    {:polar_express, "~> 0.3.0"}
   ]
 end
 ```
@@ -91,21 +91,20 @@ client = PolarExpress.client(System.fetch_env!("POLAR_ACCESS_TOKEN"))
 })
 
 # List products
-{:ok, products} = PolarExpress.Services.ProductsService.list_products(client, %{"limit" => 10})
+{:ok, products} = PolarExpress.Services.ProductsService.list_products(client, %{limit: 10})
 
 # Create a checkout
 {:ok, checkout} = PolarExpress.Services.CheckoutsService.create_checkout_session(client, %{
-  "product_price_id" => "price_123",
-  "success_url" => "https://example.com/success"
+  products: ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"],
+  success_url: "https://example.com/success"
 })
 ```
 
 Responses are automatically deserialized into typed structs:
 
 ```elixir
-customer.id        #=> "cus_abc123"
-customer.email     #=> "jane@example.com"
-customer.__struct__ #=> PolarExpress.Resources.Customers
+customer.email      #=> "jane@example.com"
+customer.__struct__ #=> PolarExpress.Schemas.CustomerIndividual
 ```
 
 Pass options per-client for multi-key or multi-server scenarios:
@@ -121,16 +120,16 @@ client = PolarExpress.client("pk_test_other_key", max_retries: 5)
 
 - **Full API coverage** — every endpoint from the Polar OpenAPI spec, with
   dedicated service modules matching the TypeScript SDK layout
-- **Typed resources** — API responses are deserialized into typed Elixir structs
-  with `@type t` definitions, full nesting support, and inner types
+- **Response structs** — API responses are deserialized into Elixir structs,
+  including nested objects and unions
 - **Typed params** — request parameters have dedicated struct modules with
   `@typedoc` annotations sourced from the OpenAPI spec
 - **Per-event typed modules** — dedicated modules per webhook event type
   with typed data structs
 - **Auto-paging pagination** — lazy `Stream`-based iteration for list endpoints
-- **Webhook verification** — standardwebhooks signature verification with
-  constant-time comparison and timestamp tolerance
-- **OAuth** — `authorize_url`, `token`, and `deauthorize` for Polar OAuth flows
+- **Webhook verification** — Standard Webhooks and Polar's original signing
+  scheme, with constant-time comparison and timestamp tolerance
+- **OAuth** — `token`, `revoke`, and `introspect` for Polar OAuth flows
 - **Documentation** — `@moduledoc`, `@doc`, `@typedoc`, `@spec`, and
   `@deprecated` on all generated modules, sourced from the OpenAPI spec
 
@@ -138,10 +137,12 @@ client = PolarExpress.client("pk_test_other_key", max_retries: 5)
 
 - **Finch HTTP client** — modern HTTP/2-capable client with connection pooling
   via NimblePool (replaces legacy Hackney)
-- **Automatic retries** — exponential backoff with jitter for transient failures
-- **Request encoding** — JSON request encoding with automatic multipart for
-  file uploads
-- **Response deserialization** — JSON to typed structs via object type registry
+- **Automatic retries** — exponential backoff with jitter, for requests that are
+  safe to repeat
+- **Request encoding** — JSON bodies, form-encoded OAuth token requests, and
+  repeated or bracketed query parameters for list and metadata filters
+- **Response deserialization** — JSON to structs from each operation's response
+  schema
 - **Streaming** — chunked response streaming for large payloads and SSE
 - **Telemetry** — `:telemetry` events for request lifecycle observability
 - **Per-client configuration** — explicit struct with no global app config, safe for
@@ -181,7 +182,7 @@ The SDK is auto-generated from Polar's versioned
 via `mix polar_express.generate`. The generator produces:
 
 - **38 service modules** matching the TypeScript SDK layout
-- **36 resource structs** with `@type t` definitions and inner types
+- **Response schema modules** for structs, enums and unions
 - **111 params modules** with `@typedoc` field annotations
 - **1 registry** (event types)
 - **43 event modules** for typed webhook event handling (42 event types + unknown-event fallback)
@@ -192,10 +193,10 @@ Each override is documented with a reason and enforced by tests.
 
 ### Parity Testing
 
-TypeScript SDK parity is a hard invariant. CI runs `scripts/diff_js.sh` to verify
-1:1 service file and endpoint coverage. The test suite includes dedicated
-parity assertions comparing the generated endpoint set against both the OpenAPI
-spec and the TypeScript SDK fixture tree.
+TypeScript SDK parity is a hard invariant. The test suite includes parity
+assertions comparing the generated endpoint set against both the OpenAPI spec
+and the TypeScript SDK fixture tree. `scripts/diff_js.sh` prints a side-by-side
+report.
 
 ## License
 

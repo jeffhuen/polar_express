@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.3.0] - 2026-12-24
+
+### Breaking
+
+- `POST` and `PATCH` are no longer retried after a network error or a 5xx or 408 response, because Polar may already have applied them. They are retried only on a 429 with `Retry-After`. This includes `EventsService.ingest_events/3`: retry it yourself, with an `external_id` on each event ([0.3.0])
+- 409 responses are no longer retried ([0.3.0])
+- Retries wait for the server's `Retry-After`, up to 60 seconds each, so a rate-limited call can block for longer than before. A longer `Retry-After` returns the error without a retry ([0.3.0])
+- `ListObject.auto_paging_stream/4` raises `PolarExpress.Error` when a later page fails. It used to end the stream early with no error ([0.3.0])
+- `ListObject.auto_paging_stream/4` yields structs from every page. Items after the first page used to be plain maps unless you passed `resource:` ([0.3.0])
+- The SDK now URL-encodes path IDs. If you encode IDs yourself, pass them raw. `nil`, `""`, `"."` and `".."` raise `ArgumentError`. A `nil` or empty ID used to request the parent path ([0.3.0])
+- `server:` values other than `:production`, `:sandbox` and `nil` raise `ArgumentError` unless `base_url:` is given. They used to target production ([0.3.0])
+- The `message` of a validation error is a readable string. It used to be the list of errors, which is still in `detail`. `message` is also no longer `nil` when Polar sends no message ([0.3.0])
+- Remove the error types `:resource_not_found` and `:already_canceled_subscription`, which no Polar response produced. Match on `error_code`, which has Polar's error name ([0.3.0])
+- `Oauth2Service.authorize/3` returns `AuthorizeResponseOrganization` for organization responses. It used to return `AuthorizeResponseUser` without the organization data ([0.3.0])
+- Webhook verification fails when the secret is an empty string ([0.3.0])
+- Remove the generated `PolarExpress.Resources.*` modules, which no service returned and which duplicated `PolarExpress.Schemas.*`. `PolarExpress.Resources.Event` stays ([0.3.0])
+- Remove the undocumented `PolarExpress.Multipart`. The Polar API has no multipart request bodies ([0.3.0])
+
+### Fixed
+
+- `OAuth.token/3`, `revoke/3` and `introspect/3` send form-encoded bodies without the client's bearer token. They could not succeed before ([0.3.0])
+- Webhooks signed with secrets that Polar generated on or after 8 September 2026 (Standard Webhooks signing) verify. Older secrets still work ([0.3.0])
+- List and `metadata` query params are sent instead of raising ([0.3.0])
+- The receipt endpoints' empty "still generating" response returns `{:ok, nil}`, not an invalid-response error ([0.3.0])
+- Cursor-paginated pages report `has_next_page`, and pagination follows it ([0.3.0])
+- Pagination keeps the first request's params, and starts from the requested page ([0.3.0])
+- Request-body `Params` modules have their fields instead of `defstruct []`, and query param types match the spec ([0.3.0])
+- Services accept `Params` structs; unset fields are not sent ([0.3.0])
+- `Error.retryable?/1` returns `false` for errors with no HTTP status, other than connection errors ([0.3.0])
+- `inspect/1` no longer prints the API key ([0.3.0])
+- `WebhookPlug` answers 413 to an oversize body and 400 to a read error instead of crashing ([0.3.0])
+- `mix polar_express.generate --clean --dry-run` no longer deletes files, a spec that fails to parse or validate leaves existing files in place, and unknown options raise ([0.3.0])
+
+### Changed
+
+- Send the `Polar-Version` header with the version the SDK was generated from ([0.3.0])
+- `PolarExpress.Error` is an exception, so you can `raise` it ([0.3.0])
+- `DateTime` query params are sent in ISO 8601 format ([0.3.0])
+- `raw_request/4` and `stream_request/6` emit telemetry, and all requests emit `[:polar_express, :request, :exception]` when they raise. Events now come from `:telemetry.span/3`, so metadata includes a `telemetry_span_context` reference, which is not JSON-encodable ([0.3.0])
+- `%PolarExpress.ListObject{}` has a `request` field, and later pages are fetched only when the stream reaches them ([0.3.0])
+- CI checks formatting, that committed code matches the generator, Credo (now with the `ex_slop` checks), Dialyzer and `hex.audit`, on Elixir 1.19 and 1.20 ([0.3.0])
+
 ## [0.2.5] - 2026-11-17
 
 ### Fixed
@@ -171,6 +213,7 @@ _Initial release._
 - Add list pagination, raw requests, streaming requests, retries, telemetry, OAuth, webhooks, and test stubs ([`693a87e`])
 - Add Finch-backed HTTP client and RustyJSON-backed JSON decoding ([`693a87e`])
 
+[0.3.0]: https://github.com/jeffhuen/polar_express/compare/0.2.5...0.3.0
 [0.2.5]: https://github.com/jeffhuen/polar_express/compare/0.2.4...0.2.5
 [0.2.4]: https://github.com/jeffhuen/polar_express/compare/0.2.3...0.2.4
 [0.2.3]: https://github.com/jeffhuen/polar_express/compare/0.2.2...0.2.3

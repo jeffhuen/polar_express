@@ -10,16 +10,9 @@ defmodule PolarExpress.Deserializer do
 
   # Polar paginated list — detected by items + pagination keys
   def cast(%{"items" => items, "pagination" => pagination}, opts) when is_list(items) do
-    cast_items = Enum.map(items, &cast(&1, opts))
-
-    pagination_struct = %{
-      total_count: pagination["total_count"],
-      max_page: pagination["max_page"]
-    }
-
     %PolarExpress.ListObject{
-      items: cast_items,
-      pagination: pagination_struct
+      items: Enum.map(items, &cast(&1, opts)),
+      pagination: cast_pagination(pagination)
     }
   end
 
@@ -38,6 +31,16 @@ defmodule PolarExpress.Deserializer do
   def cast(data, _opts), do: data
 
   # -- Private ----------------------------------------------------------------
+
+  defp cast_pagination(pagination) do
+    page = %{total_count: pagination["total_count"], max_page: pagination["max_page"]}
+
+    case pagination do
+      # Cursor pagination (e.g. some event lists) only says whether more pages exist.
+      %{"has_next_page" => has_next_page} -> Map.put(page, :has_next_page, has_next_page)
+      _ -> page
+    end
+  end
 
   # Cast a raw map using an inner type definition.
   # `inner` can be:

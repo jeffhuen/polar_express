@@ -148,7 +148,7 @@ defmodule PolarExpress.EventModulesTest do
     test "event_types/0 returns a list of known event type strings" do
       types = PolarExpress.Events.event_types()
       assert is_list(types)
-      assert length(types) >= 30
+      assert Enum.count_until(types, 30) == 30
 
       assert "checkout.created" in types
       assert "subscription.active" in types

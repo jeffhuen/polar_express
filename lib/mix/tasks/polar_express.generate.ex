@@ -4,128 +4,119 @@ defmodule Mix.Tasks.PolarExpress.Generate do
 
       mix polar_express.generate              # Generate all files
       mix polar_express.generate --clean      # Remove old generated files first
-      mix polar_express.generate --dry-run    # Preview what would be generated
+      mix polar_express.generate --dry-run    # Preview, without touching any file
       mix polar_express.generate --stats      # Show generation statistics
+
+  Everything is generated, validated and formatted in memory before any file is
+  removed or written, so a failing run leaves the existing files intact.
   """
 
   use Mix.Task
 
+  alias Mix.Tasks.Format
   alias PolarExpress.Generator.EventGenerator
   alias PolarExpress.Generator.OpenAPI
   alias PolarExpress.Generator.Overrides
   alias PolarExpress.Generator.ParamsGenerator
   alias PolarExpress.Generator.RegistryGenerator
-  alias PolarExpress.Generator.ResourceGenerator
   alias PolarExpress.Generator.SchemaGenerator
   alias PolarExpress.Generator.ServiceGenerator
 
   @shortdoc "Generate Polar API modules from OpenAPI spec"
+  @spec_path "priv/openapi/openapi.json"
   @endpoint_coverage_floor 50
 
+  @generators [
+    {"Services", ServiceGenerator},
+    {"Schemas", SchemaGenerator},
+    {"Params", ParamsGenerator},
+    {"Registries", RegistryGenerator},
+    {"Events", EventGenerator}
+  ]
+
+  # Everything under these paths is generator output; --clean removes it.
   @generated_dirs [
     "lib/polar_express/services",
-    "lib/polar_express/resources",
     "lib/polar_express/schemas",
     "lib/polar_express/params",
     "lib/polar_express/events"
   ]
 
   @generated_files [
+    "lib/polar_express/api_version.ex",
     "lib/polar_express/event_types.ex",
     "lib/polar_express/events.ex"
   ]
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} =
-      OptionParser.parse(args,
-        switches: [clean: :boolean, dry_run: :boolean, stats: :boolean],
+    {opts, rest} =
+      OptionParser.parse!(args,
+        strict: [clean: :boolean, dry_run: :boolean, stats: :boolean],
         aliases: [c: :clean, n: :dry_run, s: :stats]
       )
 
+    if rest != [], do: Mix.raise("Unexpected arguments: #{Enum.join(rest, " ")}")
+
     clean? = Keyword.get(opts, :clean, false)
     dry_run? = Keyword.get(opts, :dry_run, false)
-    stats? = Keyword.get(opts, :stats, false)
 
-    spec_path = "priv/openapi/openapi.json"
-
-    unless File.exists?(spec_path) do
-      Mix.raise("OpenAPI spec not found at #{spec_path}. Ensure Polar OpenAPI spec is available.")
+    unless File.exists?(@spec_path) do
+      Mix.raise(
+        "OpenAPI spec not found at #{@spec_path}. Ensure Polar OpenAPI spec is available."
+      )
     end
 
     Mix.shell().info("Parsing OpenAPI spec...")
-    spec = OpenAPI.parse(spec_path)
+    spec = OpenAPI.parse(@spec_path)
+    validate_spec(spec)
     Mix.shell().info("  API version: #{spec.api_version}")
     Mix.shell().info("  Resources: #{length(spec.resources)}")
     Mix.shell().info("  Path specs: #{map_size(spec.path_specs)}")
 
-    if clean? do
-      Mix.shell().info("\nCleaning generated directories...")
-      clean_generated()
-    end
+    groups =
+      Enum.map(@generators, fn {label, generator} ->
+        Mix.shell().info("Generating #{String.downcase(label)}...")
+        {label, generator.generate(spec)}
+      end)
 
-    Mix.shell().info("\nGenerating services...")
-    services = ServiceGenerator.generate(spec)
-    Mix.shell().info("  #{length(services)} service files")
-
-    Mix.shell().info("Generating resources...")
-    resources = ResourceGenerator.generate(spec)
-    Mix.shell().info("  #{length(resources)} resource files")
-
-    Mix.shell().info("Generating schemas...")
-    schemas = SchemaGenerator.generate(spec)
-    Mix.shell().info("  #{length(schemas)} schema files")
-
-    Mix.shell().info("Generating params...")
-    params = ParamsGenerator.generate(spec)
-    Mix.shell().info("  #{length(params)} param files")
-
-    Mix.shell().info("Generating registries...")
-    registries = RegistryGenerator.generate(spec)
-    Mix.shell().info("  #{length(registries)} registry files")
-
-    Mix.shell().info("Generating events...")
-    events = EventGenerator.generate(spec)
-    Mix.shell().info("  #{length(events)} event files")
-
-    # Hand-maintained files that must survive --clean (they live in generated dirs)
-    static_files = static_resource_files()
-
-    all_files = services ++ resources ++ schemas ++ params ++ registries ++ events ++ static_files
-    validate_generation(all_files, spec)
+    files = Enum.flat_map(groups, fn {_label, files} -> files end)
+    validate_no_duplicate_paths(files)
+    files = format_files(files)
 
     if dry_run? do
-      Mix.shell().info("\n--- DRY RUN (no files written) ---")
-
-      Enum.each(all_files, fn {path, _content} ->
-        Mix.shell().info("  #{path}")
-      end)
+      Mix.shell().info("\n--- DRY RUN (no files removed or written) ---")
+      Enum.each(files, fn {path, _content} -> Mix.shell().info("  #{path}") end)
     else
-      Mix.shell().info("\nWriting #{length(all_files)} files...")
-      write_files(all_files)
+      if clean? do
+        Mix.shell().info("\nCleaning generated directories...")
+        clean_generated()
+      end
 
-      Mix.shell().info("Running mix format...")
-      format_generated(all_files)
+      Mix.shell().info("\nWriting #{length(files)} files...")
+      write_files(files)
     end
 
-    if stats? or not dry_run? do
+    if Keyword.get(opts, :stats, false) or not dry_run? do
       Mix.shell().info("\n--- Generation Stats ---")
-      Mix.shell().info("  Services: #{length(services)}")
-      Mix.shell().info("  Resources: #{length(resources)}")
-      Mix.shell().info("  Schemas: #{length(schemas)}")
-      Mix.shell().info("  Params: #{length(params)}")
-      Mix.shell().info("  Registries: #{length(registries)}")
-      Mix.shell().info("  Events: #{length(events)}")
-      Mix.shell().info("  Total files: #{length(all_files)}")
+
+      Enum.each(groups, fn {label, group} ->
+        Mix.shell().info("  #{label}: #{length(group)}")
+      end)
+
+      Mix.shell().info("  Total files: #{length(files)}")
     end
 
     Mix.shell().info("\nDone!")
   end
 
-  defp validate_generation(all_files, spec) do
-    validate_override_keys(spec)
+  defp validate_spec(spec) do
+    unless is_binary(spec.api_version) do
+      Mix.raise("OpenAPI spec has no info.version")
+    end
+
     validate_endpoint_coverage(spec)
-    validate_no_duplicate_paths(all_files)
+    validate_override_keys(spec)
   end
 
   defp validate_no_duplicate_paths(all_files) do
@@ -152,7 +143,7 @@ defmodule Mix.Tasks.PolarExpress.Generate do
 
     if endpoint_count < @endpoint_coverage_floor do
       Mix.raise(
-        "Endpoint coverage dropped to #{endpoint_count}, expected >= #{@endpoint_coverage_floor}. Check skip_schemas."
+        "Endpoint coverage dropped to #{endpoint_count}, expected >= #{@endpoint_coverage_floor}."
       )
     end
   end
@@ -200,39 +191,17 @@ defmodule Mix.Tasks.PolarExpress.Generate do
     end)
   end
 
-  defp format_generated(files) do
-    paths = Enum.map(files, fn {path, _} -> path end)
-
-    # Format in batches to avoid command-line length limits
-    paths
-    |> Enum.chunk_every(50)
-    |> Enum.each(fn batch ->
-      System.cmd("mix", ["format" | batch], stderr_to_stdout: true)
-    end)
-  end
-
-  # Hand-maintained resource files that live in generated directories
-  # and must be recreated after --clean.
-  defp static_resource_files do
-    [
-      {"lib/polar_express/resources/event.ex",
-       """
-       defmodule PolarExpress.Resources.Event do
-         @moduledoc \"\"\"
-         Represents a Polar webhook event.
-
-         Contains the event type, timestamp, and deserialized data payload.
-         \"\"\"
-
-         @type t :: %__MODULE__{
-                 type: String.t() | nil,
-                 timestamp: String.t() | nil,
-                 data: map() | nil
-               }
-
-         defstruct [:type, :timestamp, :data]
-       end
-       """}
-    ]
+  # The same formatter `mix format` applies, run in memory: invalid generated
+  # code raises here, before anything on disk changes.
+  defp format_files(files) do
+    files
+    |> Task.async_stream(
+      fn {path, content} ->
+        {formatter, _opts} = Format.formatter_for_file(path)
+        {path, formatter.(content)}
+      end,
+      timeout: :infinity
+    )
+    |> Enum.map(fn {:ok, file} -> file end)
   end
 end

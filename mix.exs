@@ -2,7 +2,7 @@ defmodule PolarExpress.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/jeffhuen/polar_express"
-  @version "0.2.5"
+  @version "0.3.0"
 
   def project do
     [
@@ -18,7 +18,6 @@ defmodule PolarExpress.MixProject do
         threshold: 50,
         ignore_modules: [
           ~r/^PolarExpress\.Services\./,
-          ~r/^PolarExpress\.Resources\./,
           ~r/^PolarExpress\.Params\./,
           ~r/^PolarExpress\.Generator\./
         ]
@@ -119,7 +118,8 @@ defmodule PolarExpress.MixProject do
         Webhooks: [PolarExpress.Webhook, PolarExpress.WebhookPlug],
         OAuth: [PolarExpress.OAuth],
         Services: ~r/PolarExpress\.Services\./,
-        Resources: ~r/PolarExpress\.Resources\./,
+        Schemas: ~r/PolarExpress\.Schemas\./,
+        "Webhook Events": ~r/PolarExpress\.(Events|Resources)/,
         Params: ~r/PolarExpress\.Params\./
       ]
     ]

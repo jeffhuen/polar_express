@@ -2,27 +2,39 @@ defmodule PolarExpress.Error do
   @moduledoc """
   Polar API error.
 
-  All API errors are returned as `{:error, %PolarExpress.Error{}}` tuples.
+  All API errors are returned as `{:error, %PolarExpress.Error{}}` tuples. The
+  struct is also an exception, raised where there is no tuple to return (for
+  example when `PolarExpress.ListObject.auto_paging_stream/4` fails to fetch a
+  page).
+
+  Errors built by the SDK have a readable string `message`. For validation
+  errors, `detail` keeps the structured list returned by the API:
+
+      %PolarExpress.Error{
+        message: "body.email: value is not a valid email address",
+        detail: [%{"loc" => ["body", "email"], "msg" => "...", "type" => "..."}]
+      }
 
   ## Error Types
 
     * `:api_error` - Generic API error
     * `:authentication_error` - Invalid API key (401)
     * `:forbidden_error` - Insufficient permissions (403)
-    * `:validation_error` - Invalid parameters (400)
+    * `:validation_error` - Invalid parameters (400, 422)
     * `:not_found_error` - Resource not found (404)
     * `:rate_limit_error` - Too many requests (429)
     * `:api_connection_error` - Network/connection failure
     * `:invalid_response_error` - Successful response body could not be decoded
     * `:signature_verification_error` - Webhook signature mismatch
+
+  Polar's own error name, such as `"ResourceNotFound"` or
+  `"AlreadyCanceledSubscription"`, is in `error_code`.
   """
 
   @type error_type ::
           :api_error
           | :authentication_error
-          | :already_canceled_subscription
           | :forbidden_error
-          | :resource_not_found
           | :validation_error
           | :not_found_error
           | :rate_limit_error
@@ -30,16 +42,10 @@ defmodule PolarExpress.Error do
           | :invalid_response_error
           | :signature_verification_error
 
-  @body_error_types %{
-    "AlreadyCanceledSubscription" => :already_canceled_subscription,
-    "HttpValidationError" => :validation_error,
-    "ResourceNotFound" => :resource_not_found
-  }
-
   @type t :: %__MODULE__{
           type: error_type(),
           message: String.t() | nil,
-          detail: String.t() | nil,
+          detail: String.t() | [map()] | nil,
           error_code: String.t() | nil,
           http_status: integer() | nil,
           http_body: String.t() | nil,
@@ -48,7 +54,7 @@ defmodule PolarExpress.Error do
           retry_after: number() | nil
         }
 
-  defstruct [
+  defexception [
     :type,
     :message,
     :detail,
@@ -60,26 +66,31 @@ defmodule PolarExpress.Error do
     :retry_after
   ]
 
+  @impl true
+  def message(%__MODULE__{message: message}), do: message || "Polar API error"
+
   @doc "Build an error from an HTTP response."
   @spec from_response(integer(), String.t(), [{String.t(), String.t()}]) :: t()
   def from_response(status, body, headers) do
     request_id = get_header(headers, "request-id") || get_header(headers, "x-request-id")
     retry_after = get_header(headers, "retry-after")
 
-    # Polar returns error objects with structure like:
-    # {"type": "ResourceNotFound", "detail": "message"} or
-    # {"type": "HttpValidationError", "detail": "Invalid parameters"}
+    # Polar returns error objects shaped like
+    # {"error": "ResourceNotFound", "detail": "message"} and, for validation
+    # errors, {"detail": [%{"loc" => [...], "msg" => "...", "type" => "..."}]}.
     error_data =
       case JSON.decode(body) do
-        {:ok, data} -> data
-        {:error, _} -> %{}
+        {:ok, %{} = data} -> data
+        _ -> %{}
       end
 
+    error_code = binary_value(error_data["type"]) || binary_value(error_data["error"])
+
     %__MODULE__{
-      type: error_type_from_response(status, error_data),
-      message: error_data["message"] || error_data["detail"],
+      type: status_to_error_type(status),
+      message: error_message(status, error_data, error_code),
       detail: error_data["detail"],
-      error_code: error_data["type"] || error_data["error"],
+      error_code: error_code,
       http_status: status,
       http_body: body,
       http_headers: headers,
@@ -117,20 +128,33 @@ defmodule PolarExpress.Error do
   @doc "Returns true if this error is retryable."
   @spec retryable?(t()) :: boolean()
   def retryable?(%__MODULE__{type: :api_connection_error}), do: true
-  def retryable?(%__MODULE__{http_status: status}) when status >= 500, do: true
-  def retryable?(%__MODULE__{http_status: 429}), do: true
+
+  def retryable?(%__MODULE__{http_status: status}) when is_integer(status),
+    do: status == 429 or status >= 500
+
   def retryable?(_), do: false
 
-  # Map known Polar body error types explicitly; preserve unknown body codes in error_code.
-  defp error_type_from_response(status, data) do
-    case data["type"] do
-      type when is_binary(type) and type != "" ->
-        Map.get(@body_error_types, type, status_to_error_type(status))
-
-      _ ->
-        status_to_error_type(status)
-    end
+  defp error_message(status, data, error_code) do
+    binary_value(data["message"]) ||
+      detail_message(data["detail"]) ||
+      binary_value(data["error_description"]) ||
+      error_code ||
+      "Polar API request failed with HTTP status #{status}"
   end
+
+  defp detail_message([_ | _] = errors), do: Enum.map_join(errors, "; ", &format_detail/1)
+  defp detail_message(%{} = detail), do: JSON.encode!(detail)
+  defp detail_message(detail), do: binary_value(detail)
+
+  # FastAPI validation error: {"loc": ["body", "email"], "msg": "...", "type": "..."}
+  defp format_detail(%{"loc" => [_ | _] = loc, "msg" => msg}) when is_binary(msg),
+    do: "#{Enum.join(loc, ".")}: #{msg}"
+
+  defp format_detail(%{"msg" => msg}) when is_binary(msg), do: msg
+  defp format_detail(other), do: JSON.encode!(other)
+
+  defp binary_value(value) when is_binary(value) and value != "", do: value
+  defp binary_value(_), do: nil
 
   defp status_to_error_type(401), do: :authentication_error
   defp status_to_error_type(403), do: :forbidden_error
