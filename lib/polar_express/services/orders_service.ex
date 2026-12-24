@@ -56,7 +56,7 @@ defmodule PolarExpress.Services.OrdersService do
   SCA challenge), the order stays in `draft` and a 4xx error is returned.
 
   If the charge requires customer authentication (`PaymentActionRequired`),
-  send the customer to `https://polar.sh//portal/orders//pay`
+  send the customer to `https://polar.sh/<org-slug>/portal/orders/<order-id>/pay`
   (`https://sandbox.polar.sh/...` in the sandbox) to authenticate and pay it in
   the customer portal.
 

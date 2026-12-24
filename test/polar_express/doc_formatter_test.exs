@@ -83,6 +83,13 @@ defmodule PolarExpress.Generator.DocFormatterTest do
       refute result =~ "<"
     end
 
+    test "keeps placeholders in code spans" do
+      input = "Send <b>them</b> to `https://polar.sh/<org-slug>/orders/<order-id>/pay`"
+
+      assert DocFormatter.html_to_markdown(input) ==
+               "Send them to `https://polar.sh/<org-slug>/orders/<order-id>/pay`"
+    end
+
     test "handles complex mixed HTML" do
       input =
         "<p>Creates a new <code>charge</code>. See the <a href=\"/docs\">docs</a> for details.</p>"
