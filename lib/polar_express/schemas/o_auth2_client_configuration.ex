@@ -9,6 +9,7 @@ defmodule PolarExpress.Schemas.OAuth2ClientConfiguration do
   * `client_uri` - Nullable.
   * `default_sub_type`
   * `grant_types`
+  * `id_token_signed_response_alg` - Signing algorithm for ID tokens. Defaults to RS256. Possible values: `RS256`, `ES256`.
   * `logo_uri` - Nullable.
   * `policy_uri` - Nullable.
   * `redirect_uris`
@@ -24,6 +25,7 @@ defmodule PolarExpress.Schemas.OAuth2ClientConfiguration do
     :client_uri,
     :default_sub_type,
     :grant_types,
+    :id_token_signed_response_alg,
     :logo_uri,
     :policy_uri,
     :redirect_uris,

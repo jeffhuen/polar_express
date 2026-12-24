@@ -27,7 +27,7 @@ defmodule PolarExpress.Schemas.Organization do
   * `payout_account_id` - ID of the payout account. Nullable.
   * `proration_behavior` - Proration behavior applied when customer updates their subscription from the portal.
   * `slug` - Unique organization slug in checkout, customer portal and credit card statements.
-  * `socials` - Links to social profiles.
+  * `socials` - Links to social profiles. **Deprecated.**
   * `sso_enforced` - Whether members must access this organization through its SSO connection.
   * `status` - Current organization status
   * `subscription_settings` - Settings related to subscriptions management

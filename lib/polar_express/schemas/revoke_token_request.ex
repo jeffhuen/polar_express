@@ -5,8 +5,8 @@ defmodule PolarExpress.Schemas.RevokeTokenRequest do
   """
 
   @typedoc """
-  * `client_id`
-  * `client_secret`
+  * `client_id` - Nullable.
+  * `client_secret` - Nullable.
   * `token`
   * `token_type_hint` - Nullable.
   """

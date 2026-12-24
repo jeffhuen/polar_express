@@ -11,7 +11,7 @@ defmodule PolarExpress.Params.WebhooksUpdateWebhookEndpointParams do
   * `enabled` - Whether the webhook endpoint is enabled.
   * `events`
   * `format`
-  * `name` - An optional name for the webhook endpoint to help organize and identify it.
+  * `name` - An optional name for the webhook endpoint. Set to `null` to clear it.
   * `url`
   """
   @type t :: %__MODULE__{

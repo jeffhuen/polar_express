@@ -17,7 +17,7 @@ defmodule PolarExpress.Schemas.OrganizationUpdate do
   * `embed_hosts` - Nullable.
   * `feature_settings` - Nullable.
   * `name` - Nullable.
-  * `socials` - Links to social profiles. Nullable.
+  * `socials` - Links to social profiles. Nullable. **Deprecated.**
   * `sso_enforced` - Whether members must access this organization through its SSO connection. Turning this on requires an active SSO session for this organization and at least one enabled SSO connection. Nullable.
   * `subscription_settings` - Nullable.
   * `website` - Official website of the organization. Nullable.

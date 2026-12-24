@@ -12,6 +12,7 @@ defmodule PolarExpress.Params.Oauth2UpdateClientParams do
   * `client_uri`
   * `default_sub_type`
   * `grant_types`
+  * `id_token_signed_response_alg` - Signing algorithm for ID tokens. Defaults to RS256. Possible values: `RS256`, `ES256`.
   * `logo_uri`
   * `policy_uri`
   * `redirect_uris`
@@ -26,6 +27,7 @@ defmodule PolarExpress.Params.Oauth2UpdateClientParams do
           client_uri: String.t() | nil,
           default_sub_type: String.t() | nil,
           grant_types: [String.t()] | nil,
+          id_token_signed_response_alg: String.t() | nil,
           logo_uri: String.t() | nil,
           policy_uri: String.t() | nil,
           redirect_uris: [String.t()],
@@ -41,6 +43,7 @@ defmodule PolarExpress.Params.Oauth2UpdateClientParams do
     :client_uri,
     :default_sub_type,
     :grant_types,
+    :id_token_signed_response_alg,
     :logo_uri,
     :policy_uri,
     :redirect_uris,
