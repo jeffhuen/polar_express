@@ -30,7 +30,7 @@ defmodule PolarExpress.ParityTest do
 
       # Hand-written services (e.g. CustomerPortal sub-services) may have
       # endpoints not captured by the regex scanner, so we allow a small delta.
-      assert length(extra) < 20,
+      assert Enum.count_until(extra, 20) < 20,
              "Too many extra endpoints in generated services (#{length(extra)}):\n" <>
                Enum.map_join(extra, "\n", fn {m, p} -> "  #{m} #{p}" end)
     end
@@ -97,8 +97,11 @@ defmodule PolarExpress.ParityTest do
     "polarcustomermeters" => "polarmeters"
   }
 
+  # Only the pinned API version: upstream also publishes the unreleased next one.
   defp js_service_names do
-    Path.wildcard("priv/polar-sdk/sdk/typescript/src/*/services/**/*.ts")
+    version = "priv/openapi/API_VERSION" |> File.read!() |> String.trim()
+
+    Path.wildcard("priv/polar-sdk/sdk/typescript/src/#{version}/services/**/*.ts")
     |> Enum.reject(&(Path.basename(&1) == "index.ts"))
     |> Enum.map(fn path ->
       parts = Path.split(path)

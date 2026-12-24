@@ -1,13 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
-# Compare generated Elixir SDK against the official Polar TypeScript SDK reference.
-# Compares service file names and counts.
-# Exits non-zero on unexpected gaps.
+# Report the generated Elixir SDK next to the official Polar TypeScript SDK.
+# Lists service file names and counts. This is a report, not a gate:
+# test/polar_express/parity_test.exs enforces parity.
 
 JS_DIR="priv/polar-sdk/sdk/typescript/src"
 ELIXIR_SERVICES="lib/polar_express/services"
-ELIXIR_RESOURCES="lib/polar_express/resources"
+ELIXIR_SCHEMAS="lib/polar_express/schemas"
 ELIXIR_PARAMS="lib/polar_express/params"
 ELIXIR_EVENTS="lib/polar_express/events"
 
@@ -21,8 +21,8 @@ echo ""
 js_services=$(find "$JS_SERVICES_DIR" -name "*.ts" -not -name "index.ts" | wc -l | tr -d ' ')
 elixir_services=$(find "$ELIXIR_SERVICES" -name "*_service.ex" -not -name "v1.ex" -not -name "customer_portal_service.ex" | wc -l | tr -d ' ')
 echo "Services:  TS=$js_services  Elixir=$elixir_services"
-elixir_resources=$(find "$ELIXIR_RESOURCES" -name "*.ex" | wc -l | tr -d ' ')
-echo "Resources: Elixir=$elixir_resources"
+elixir_schemas=$(find "$ELIXIR_SCHEMAS" -name "*.ex" | wc -l | tr -d ' ')
+echo "Schemas:   Elixir=$elixir_schemas"
 
 # Count params
 elixir_params=$(find "$ELIXIR_PARAMS" -name "*.ex" | wc -l | tr -d ' ')
@@ -51,7 +51,7 @@ echo "$elixir_service_names" | sed 's/^/  /'
 
 echo ""
 echo "--- Summary ---"
-total_elixir=$((elixir_services + elixir_resources + elixir_params + elixir_events))
+total_elixir=$((elixir_services + elixir_schemas + elixir_params + elixir_events))
 echo "Total generated Elixir files: $total_elixir"
 echo "TS SDK services: $js_services"
 echo "Elixir services: $elixir_services"

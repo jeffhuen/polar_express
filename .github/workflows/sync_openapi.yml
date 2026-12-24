@@ -23,8 +23,9 @@ jobs:
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: "1.19"
-          otp-version: "27"
+          # Matches CI's lint leg, so generated code formats the same way.
+          elixir-version: "1.20"
+          otp-version: "29"
 
       - name: Cache deps
         uses: actions/cache@v4
@@ -32,9 +33,9 @@ jobs:
           path: |
             deps
             _build
-          key: ${{ runner.os }}-mix-1.19-27-${{ hashFiles('mix.lock') }}
+          key: ${{ runner.os }}-mix-1.20-29-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-mix-1.19-27-
+            ${{ runner.os }}-mix-1.20-29-
 
       - name: Install dependencies
         run: mix deps.get
