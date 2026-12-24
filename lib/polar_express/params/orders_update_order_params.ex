@@ -7,7 +7,7 @@ defmodule PolarExpress.Params.OrdersUpdateOrderParams do
   """
 
   @typedoc """
-  * `billing_address` - The address of the customer that should appear on the invoice. Address fields used for tax calculation cannot be updated.
+  * `billing_address` - The address of the customer that should appear on the invoice. Address fields used for tax calculation can only be updated on draft orders.
   * `billing_name` - The name of the customer that should appear on the invoice.
   """
   @type t :: %__MODULE__{

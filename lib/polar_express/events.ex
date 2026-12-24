@@ -22,6 +22,8 @@ defmodule PolarExpress.Events do
     "discount.created",
     "discount.deleted",
     "discount.updated",
+    "dispute.created",
+    "dispute.updated",
     "member.created",
     "member.deleted",
     "member.updated",
