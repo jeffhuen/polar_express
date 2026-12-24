@@ -77,9 +77,10 @@ defmodule PolarExpress.Generator.DocFormatter do
     end)
   end
 
+  # Keeps code spans, where `<...>` is a placeholder and not a tag.
   defp strip_remaining_tags(text) do
     if String.contains?(text, "<") do
-      Regex.replace(~r/<[^>]*>/, text, "")
+      Regex.replace(~r/(`{1,2}[^`\n]+`{1,2})|<[^>]*>/, text, "\\1")
     else
       text
     end
