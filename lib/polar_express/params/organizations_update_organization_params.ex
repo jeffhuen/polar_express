@@ -16,10 +16,8 @@ defmodule PolarExpress.Params.OrganizationsUpdateOrganizationParams do
   * `details` - Additional, private, business details Polar needs about active organizations for compliance (KYC).
   * `dispute_settings`
   * `email` - Public support email.
-  * `embed_hosts`
   * `feature_settings`
   * `name`
-  * `socials` - Links to social profiles.
   * `sso_enforced` - Whether members must access this organization through its SSO connection. Turning this on requires an active SSO session for this organization and at least one enabled SSO connection.
   * `subscription_settings`
   * `website` - Official website of the organization.
@@ -34,10 +32,8 @@ defmodule PolarExpress.Params.OrganizationsUpdateOrganizationParams do
           details: map() | nil,
           dispute_settings: map() | nil,
           email: String.t() | nil,
-          embed_hosts: [String.t()] | nil,
           feature_settings: map() | nil,
           name: String.t() | nil,
-          socials: [map()] | nil,
           sso_enforced: boolean() | nil,
           subscription_settings: map() | nil,
           website: String.t() | nil
@@ -53,10 +49,8 @@ defmodule PolarExpress.Params.OrganizationsUpdateOrganizationParams do
     :details,
     :dispute_settings,
     :email,
-    :embed_hosts,
     :feature_settings,
     :name,
-    :socials,
     :sso_enforced,
     :subscription_settings,
     :website

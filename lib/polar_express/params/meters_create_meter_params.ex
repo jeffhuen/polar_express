@@ -10,6 +10,7 @@ defmodule PolarExpress.Params.MetersCreateMeterParams do
   * `aggregation` - The aggregation to apply on the filtered events to calculate the meter.
   * `custom_label` - The label for the custom unit, e.g. 'request'. Required when unit is 'custom'.
   * `custom_multiplier` - The multiplier to convert from the base unit to display scale, e.g. 1000 to display per 1000 units. Defaults to 1 when not provided.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. It must start with a letter or digit and contain only letters, digits, `_`, `-`, `.` and `:`.
   * `filter` - The filter to apply on events that'll be used to calculate the meter.
   * `metadata` - Key-value object allowing you to store additional information.
 
@@ -30,6 +31,7 @@ defmodule PolarExpress.Params.MetersCreateMeterParams do
           aggregation: map(),
           custom_label: String.t() | nil,
           custom_multiplier: integer() | nil,
+          external_id: String.t() | nil,
           filter: map(),
           metadata: map() | nil,
           name: String.t(),
@@ -41,6 +43,7 @@ defmodule PolarExpress.Params.MetersCreateMeterParams do
     :aggregation,
     :custom_label,
     :custom_multiplier,
+    :external_id,
     :filter,
     :metadata,
     :name,

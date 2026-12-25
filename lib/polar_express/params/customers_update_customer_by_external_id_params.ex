@@ -8,7 +8,8 @@ defmodule PolarExpress.Params.CustomersUpdateCustomerByExternalIdParams do
 
   @typedoc """
   * `billing_address`
-  * `email` - The email address of the customer. This must be unique within the organization.
+  * `billing_name`
+  * `email` - The email address of the customer. This must be unique within the organization. Format: email.
   * `locale`
   * `metadata` - Key-value object allowing you to store additional information.
 
@@ -26,6 +27,7 @@ defmodule PolarExpress.Params.CustomersUpdateCustomerByExternalIdParams do
   """
   @type t :: %__MODULE__{
           billing_address: map() | nil,
+          billing_name: String.t() | nil,
           email: String.t() | nil,
           locale: String.t() | nil,
           metadata: map() | nil,
@@ -33,5 +35,5 @@ defmodule PolarExpress.Params.CustomersUpdateCustomerByExternalIdParams do
           tax_id: String.t() | nil
         }
 
-  defstruct [:billing_address, :email, :locale, :metadata, :name, :tax_id]
+  defstruct [:billing_address, :billing_name, :email, :locale, :metadata, :name, :tax_id]
 end

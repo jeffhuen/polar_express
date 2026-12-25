@@ -7,14 +7,12 @@ defmodule PolarExpress.Params.DiscountsCreateDiscountParams do
   """
 
   @typedoc """
-  * `amount`
-  * `amounts`
+  * `amounts` - Map of currency to fixed amount to discount from the total. This allows specifying different discount amounts for different currencies.
   * `basis_points` - Discount percentage in basis points.
 
     A basis point is 1/100th of a percent.
     For example, to create a 25.5% discount, set this to 2550.
   * `code` - Code customers can use to apply the discount during checkout. Must be between 3 and 256 characters long and contain only alphanumeric characters.If not provided, the discount can only be applied via the API.
-  * `currency`
   * `duration` - For subscriptions, determines if the discount should be applied once on the first invoice, forever, or for a certain number of months determined by `duration_in_months`.
   * `duration_in_months` - Number of months the discount should be applied.
 
@@ -43,11 +41,9 @@ defmodule PolarExpress.Params.DiscountsCreateDiscountParams do
   * `type` - Possible values: `fixed`, `percentage`.
   """
   @type t :: %__MODULE__{
-          amount: integer() | nil,
           amounts: map() | nil,
           basis_points: integer() | nil,
           code: String.t() | nil,
-          currency: String.t() | nil,
           duration: String.t(),
           duration_in_months: integer() | nil,
           ends_at: String.t() | nil,
@@ -62,11 +58,9 @@ defmodule PolarExpress.Params.DiscountsCreateDiscountParams do
         }
 
   defstruct [
-    :amount,
     :amounts,
     :basis_points,
     :code,
-    :currency,
     :duration,
     :duration_in_months,
     :ends_at,

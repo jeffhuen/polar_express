@@ -1,5 +1,108 @@
 # Changelog
 
+## [Unreleased]
+
+Targets Polar API `2027-01`, which Polar makes its Current version on 11 January 2027. Hold the 0.4.0 release until then, because Polar can change `2027-01` until it freezes the contract. Read [Upgrade to 0.4](guides/upgrading-to-0.4.md) before you update.
+
+### Breaking
+
+- Generate the SDK from Polar API `2027-01` and send that version in the `Polar-Version` header. 0.3 sends `2026-10`
+- Remove `secret` from `WebhookEndpoint`. `WebhooksService.create_webhook_endpoint/3` and `reset_webhook_endpoint_secret/4` return `WebhookEndpointWithSecret`. Polar no longer returns the secret from any other call
+- Polar rejects `nil` in update calls for fields that cannot be cleared, such as a product's `name`. Leave the key out to keep the value
+- Polar rejects `EventsService.ingest_events/3` calls that use a credential for more than one organization
+- Polar rejects requests that set both a Polar ID and an external ID for the same customer, member or meter
+- Replace `amount` and `currency` with `amounts` on fixed discounts. `amounts` maps a currency code to an amount. This affects `CheckoutDiscountFixedOnceForeverDuration`, `CheckoutDiscountFixedRepeatDuration`, `DiscountFixedCreate`, `DiscountFixedOnceForeverDuration`, `DiscountFixedOnceForeverDurationBase`, `DiscountFixedRepeatDuration`, `DiscountFixedRepeatDurationBase`, and `DiscountUpdate`
+- Replace `seat_tiers` with `tiers` on `ProductPriceSeatBased` and `ProductPriceSeatBasedCreate`. A tier has `bound` and `unit_amount` where it had `min_seats`, `max_seats`, and `price_per_seat`
+- Remove `product_price_id` from `Checkout`, `CheckoutConfirmStripe`, `CheckoutPublic`, `CheckoutPublicConfirmed`, `CheckoutUpdate`, and `CheckoutUpdatePublic`
+- Remove `LegacyRecurringProductPrice` from the `prices` of `Checkout`, `CheckoutLinkProduct`, `CheckoutProduct`, `CheckoutPublic`, `CheckoutPublicConfirmed`, `CustomerOrderProduct`, `CustomerProduct`, `CustomerSubscription`, `CustomerSubscriptionProduct`, `Product`, and `Subscription`. These lists hold only `ProductPrice` variants
+- Create checkout links with `products` only. The spec no longer has the `product_id` and `product_price_id` forms
+- Remove `recurring_interval` and `recurring_interval_count` from `ProductUpdate`. Set the interval when you create the product
+- Remove `embed_hosts` from `Organization` and `OrganizationUpdate`. Use the embed host functions of `OrganizationsService`
+- Remove `socials` from `Organization`, `OrganizationCreate`, and `OrganizationUpdate`
+- Use `OrganizationDetailsInput` for `details` in `OrganizationCreate` and `OrganizationUpdate`. It drops `about`, `customer_acquisition`, `future_annual_revenue`, `intended_use`, and `previous_annual_revenue`
+- Split `OrganizationSubscriptionSettings` into `OrganizationSubscriptionSettingsInput` and `OrganizationSubscriptionSettingsOutput`
+- Remove `member_model_enabled` from `CustomerOrganizationFeatureSettings`, `OrganizationFeatureSettings`, and `OrganizationFeatureSettingsUpdate`. Remove `compass_enabled`, `disputes_enabled`, `meter_cycling_enabled`, and `wallets_enabled` from `OrganizationFeatureSettings`
+- The `name` and `slug` of an organization can be `nil` in `AuthorizeOrganization`, `BenefitSubscriberOrganization`, `CheckoutOrganization`, `CustomerOrganization`, and `Organization`. `display_name` always has a value
+- `credited_units` can be a float in `CustomerCustomerMeter`, `CustomerMeter`, `CustomerStateMeter`, `CustomerStateSubscriptionMeter`, `CustomerSubscriptionMeter`, and `SubscriptionMeter`
+- `CustomerPortal.OrdersService.get_order/4` returns `PaymentRecoveryOrder` when you call it with a payment recovery token
+- Remove 21 schema modules: `CheckoutLinkCreate`, `CheckoutLinkCreateProduct`, `CheckoutLinkCreateProductPrice`, `CheckoutPriceCreate`, `CheckoutProductCreate`, `LegacyOrganizationStatus`, `LegacyRecurringProductPrice`, `LegacyRecurringProductPriceCustom`, `LegacyRecurringProductPriceFixed`, `LicenseKeyUser`, `OrderUser`, `OrganizationDetails`, `OrganizationSocialLink`, `OrganizationSocialPlatforms`, `OrganizationSubscriptionSettings`, `ProductPriceSeatTier`, `ProductPriceSeatTiersInput`, `ProductPriceSeatTiersOutput`, `ProductPriceType`, `SeatTierType`, `SubscriptionUser`
+
+### Added
+
+- Add the `:api_version` option to `PolarExpress.client/2` and to every request, and document `PolarExpress.APIVersion.version/0`. The generator rejects a spec whose `info.version` is not `YYYY-MM`
+- Add `route` to the telemetry metadata. It is the path template, such as `/v1/orders/{id}`, so you can group metrics by endpoint without a separate entry for each ID. Pass the `:route` option when you call `PolarExpress.Client` directly with an ID in the path
+- Add 27 service functions:
+  - `BenefitGrantsService`: `create_benefit_grant/3`, `revoke_benefit_grant/4`, and `update_benefit_grant/4`
+  - `BenefitsService`: `get_benefit_by_external_id/4`
+  - `CustomerMetersService`: `credit_customer_meter/3` and `reverse_customer_meter_credit/4`
+  - `CustomerPortal.OrdersService`: `create_order/3` and `pay_order/4`
+  - `MetersService`: `get_meter_by_external_id/4`
+  - `OrganizationDomainsService`: `create_organization_domain/4`, `delete_organization_domain/5`, `list_organization_domains/4`, and `verify_organization_domain/5`
+  - `OrganizationsService`: `add_organization_embed_hosts/4`, `get_organization_by_external_id/4`, `list_organization_embed_hosts/4`, `remove_organization_embed_host/4`, and `update_organization_by_external_id/4`
+  - `PlatformWebhooksService`: `create_endpoint/3`, `delete_endpoint/4`, `get_endpoint/4`, `list_deliveries/3`, `list_endpoints/3`, `redeliver_event/4`, `reset_endpoint_secret/4`, and `update_endpoint/4`
+  - `ProductsService`: `get_product_by_external_id/4`
+- Add list and export filters:
+  - `BenefitGrantsListBenefitGrantsParams`: `benefit_id`, `external_benefit_id`, `external_member_id`, and `member_id`
+  - `BenefitsListBenefitsParams`: `catalog_id`, `catalog_status`, and `external_id`
+  - `CheckoutsListCheckoutSessionsParams`: `created_after`, `created_before`, and `external_product_id`
+  - `CustomFieldsListCustomFieldsParams`: `catalog_id` and `catalog_status`
+  - `CustomerMetersListCustomerMetersParams`: `external_meter_id`
+  - `CustomerPortal.OrdersListOrdersParams`: `status`
+  - `MetersListMetersParams`: `catalog_id`, `catalog_status`, and `external_id`
+  - `MetricsGetMetricsParams`: `external_product_id`
+  - `OrdersExportOrdersParams`: `external_product_id`
+  - `OrdersListOrdersParams`: `billing_reason`, `custom_field_slug`, `external_product_id`, and `query`
+  - `OrganizationsListOrganizationsParams`: `external_id`
+  - `ProductsListProductsParams`: `catalog_id`, `catalog_status`, `custom_field_slug`, `external_id`, and `meter_id`
+  - `SubscriptionsListSubscriptionsParams`: `catalog_migration_id`, `external_product_id`, and `query`
+  - `WebhooksListWebhookEndpointsParams`: `format`
+- Create checkouts with `external_products` in place of `products`
+- Add fields to existing structs:
+  - `event_id`, `external_organization_id`, and `organization_id` on 44 webhook payload structs
+  - `external_id` on 36 structs
+  - `catalog_id` and `is_current` on 17 structs
+  - `manually_granted_at` and `manually_revoked_at` on 17 benefit grant structs
+  - `trial_payment_setup_required` on `CheckoutLink`, `CheckoutLinkCreateProducts`, `CheckoutLinkUpdate`, `Product`, `ProductCreateRecurring`, and `ProductUpdate`
+  - `display_name` on `AuthorizeOrganization`, `BenefitSubscriberOrganization`, `CheckoutOrganization`, `CustomerOrganization`, and `Organization`
+  - `billing_name` on `CustomerIndividualCreate`, `CustomerTeamCreate`, `CustomerUpdate`, and `CustomerUpdateExternalID`
+  - `tax_id` on `CustomerOrder`, `CustomerOrderUpdate`, `Order`, and `OrderUpdate`
+  - `external_product_id` on `CheckoutUpdate`, `CustomerStateSubscription`, and `SubscriptionUpdateBase`
+  - `payment_method_types` on `CheckoutPublic`, `CheckoutPublicConfirmed`, and `CustomerOrder`
+  - `prorate` on `BenefitMeterCreditCreateProperties`, `BenefitMeterCreditProperties`, and `BenefitMeterCreditSubscriberProperties`
+  - `subscription_id` on `GrantedLicenseKey`, `MeterCreditedMetadata`, and `ValidatedLicenseKey`
+  - `catalog_migration_id` on `MeterCreditedMetadata` and `PendingSubscriptionUpdate`
+  - `currency` on `SubscriptionCreateCustomer` and `SubscriptionCreateExternalCustomer`
+  - `discount_code` on `CustomerOrderUpdate` and `OrderUpdate`
+  - `external_benefit_id` on `CustomerStateBenefitGrant` and `LicenseKeyValidate`
+  - `minimum_units` on `ProductPriceSeatBased` and `ProductPriceSeatBasedCreate`
+  - `order`, `order_id`, and `subscription` on `GrantedLicenseKey` and `ValidatedLicenseKey`
+  - `tax_behavior` on `CustomerOrder` and `Order`
+  - `ucp` on `CheckoutPublic` and `CheckoutPublicConfirmed`
+  - `cache_read_input_tokens`, `cache_write_1h_input_tokens`, `cache_write_input_tokens`, `reasoning_output_tokens`, and `uncached_input_tokens` on `LLMMetadata`
+  - `catalog_versioning_enabled`, `config_as_code_enabled`, and `reducer_unique_meters_enabled` on `OrganizationFeatureSettings`
+  - `customer_invoice_prefix` on `OrganizationCreate`
+  - `discount_id` and `discount_unset` on `PendingSubscriptionUpdate`
+  - `evidence_requirements` on `Dispute`
+  - `external_customer_id` on `LicenseKeyValidate`
+  - `external_meter_id` on `CustomerStateMeter`
+  - `from_meter_id` and `reason` on `MeterCreditedMetadata`
+  - `maximum_units` on `ProductPriceSeatBased`
+  - `external_member_id` and `member_id` on `CustomerStateBenefitGrant`
+  - `payment_method_id` on `CustomerSubscription`
+  - `is_payment_required`, `is_payment_setup_required`, and `payment_processor_metadata` on `CustomerOrder`
+  - `has_hosted_portal`, `payment_ready`, and `payment_unavailable_reason` on `CheckoutOrganization`
+  - `platform_id` on `Organization`
+  - `scope` on `SubscriptionUpdateClear`
+  - `exclude_free_products`, `new_trial`, and `subscription_cancellation` on `OrganizationNotificationSettings`
+  - `to_meter_id` on `MeterResetMetadata`
+  - `wallet` on `CardPaymentMetadata`
+- Add 71 schema modules: `AlreadyActiveSubscription`, `AmbiguousExternalBenefitID`, `AmbiguousExternalMeterID`, `AmbiguousExternalOrganizationID`, `AmbiguousExternalProductID`, `BenefitGrantAlreadyExists`, `BenefitGrantCreate`, `BenefitGrantCreateExternal`, `BenefitGrantUpdate`, `BenefitManuallyGrantedEvent`, `BenefitManuallyRevokedEvent`, `BenefitUnrevokedEvent`, `CatalogStatus`, `CheckoutConfirm`, `CheckoutConfirmSharedPaymentToken`, `CheckoutCreate`, `CheckoutPaymentError`, `CheckoutProductsExternalCreate`, `CustomerMeterCreditExternalIDConflict`, `CustomerMeterCreditNotReversible`, `CustomerMeterCreditsExternalIDCreate`, `CustomerMeterCreditsIDCreate`, `CustomerOrderCreate`, `CustomerOrderPay`, `CustomerOrderPayConfirmationToken`, `CustomerOrderPayPaymentMethod`, `CustomerOrderPaySharedPaymentToken`, `CustomerOrderPayWithoutCredentials`, `DisputeEvidenceField`, `DisputeEvidenceKind`, `DisputeEvidenceRequirement`, `DisputeEvidenceSource`, `HostedPortalUnavailable`, `LicenseKeyOrder`, `LicenseKeySubscription`, `ListResource_OrganizationDomain_`, `ListResource_PlatformWebhookEndpoint_`, `ManualRetryLimitExceeded`, `OrderCreateExternal`, `OrderCreateExternalCustomer`, `OrderCreateExternalProduct`, `OrderNotEligibleForRetry`, `OrganizationDetailsInput`, `OrganizationDomain`, `OrganizationDomainAlreadyExists`, `OrganizationDomainCreate`, `OrganizationDomainRequiredBySSO`, `OrganizationDomainVerificationFailed`, `OrganizationDomainVerifiedElsewhere`, `OrganizationEmbedHosts`, `OrganizationEmbedHostsAdd`, `OrganizationPaymentUnavailableReason`, `OrganizationSubscriptionSettingsInput`, `OrganizationSubscriptionSettingsOutput`, `PaymentAlreadyInProgress`, `PaymentRecoveryOrder`, `PlatformWebhookEndpoint`, `PlatformWebhookEndpointCreate`, `PlatformWebhookEndpointUpdate`, `PlatformWebhookEndpointWithSecret`, `SSORequiresVerifiedDomain`, `SharedPaymentTokenError`, `SubscriptionCreateExternal`, `SubscriptionPendingUpdateScope`, `UCP`, `UCPCardInstrument`, `UCPLinkInstrument`, `UCPPaymentHandler`, `UCPStripeBusinessProfile`, `UCPStripePaymentHandlerConfig`, `WebhookEndpointWithSecret`
+
+### Fixed
+
+- Read `request_id`, in `PolarExpress.Error` and in telemetry, from the `Rndr-Id` response header, or from `CF-Ray` when Cloudflare answered before Polar. It was `nil`, because Polar does not send the `x-request-id` header it was read from. If your test stubs set `x-request-id`, set `rndr-id` instead
+- Correct the metrics example in the telemetry guide, which created a separate metric for some customer IDs
+
 ## [0.3.1] - 2026-12-24
 
 No breaking changes.

@@ -8,12 +8,13 @@ defmodule PolarExpress.Schemas.BenefitMeterCreditCreateProperties do
 
   @typedoc """
   * `meter_id` - Format: uuid4.
+  * `prorate`
   * `rollover`
   * `units`
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:meter_id, :rollover, :units]
+  defstruct [:meter_id, :prorate, :rollover, :units]
 
   @schema_name "BenefitMeterCreditCreateProperties"
   def schema_name, do: @schema_name

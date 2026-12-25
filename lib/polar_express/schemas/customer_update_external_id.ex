@@ -5,8 +5,9 @@ defmodule PolarExpress.Schemas.CustomerUpdateExternalID do
   """
 
   @typedoc """
-  * `billing_address` - Nullable.
-  * `email` - The email address of the customer. This must be unique within the organization. Nullable.
+  * `billing_address`
+  * `billing_name` - Nullable.
+  * `email` - The email address of the customer. This must be unique within the organization. Format: email.
   * `locale` - Nullable.
   * `metadata` - Key-value object allowing you to store additional information.
 
@@ -24,7 +25,7 @@ defmodule PolarExpress.Schemas.CustomerUpdateExternalID do
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:billing_address, :email, :locale, :metadata, :name, :tax_id]
+  defstruct [:billing_address, :billing_name, :email, :locale, :metadata, :name, :tax_id]
 
   @schema_name "CustomerUpdateExternalID"
   def schema_name, do: @schema_name

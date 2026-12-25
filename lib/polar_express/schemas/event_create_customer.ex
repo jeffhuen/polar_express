@@ -5,9 +5,9 @@ defmodule PolarExpress.Schemas.EventCreateCustomer do
   """
 
   @typedoc """
-  * `customer_id` - ID of the customer in your Polar organization associated with the event. Format: uuid4.
+  * `customer_id` - ID of the customer in your Polar organization associated with the event. Can't be combined with `external_customer_id` or `external_member_id`. Format: uuid4.
   * `external_id` - Your unique identifier for this event. Useful for deduplication and parent-child relationships. Nullable.
-  * `member_id` - ID of the member within the customer's organization who performed the action. Used for member-level attribution in B2B. Nullable.
+  * `member_id` - ID of the member within the customer's organization who performed the action. Used for member-level attribution in B2B. Can't be combined with `external_customer_id` or `external_member_id`. Nullable.
   * `metadata` - Key-value object allowing you to store additional information about the event. Some keys like `_llm` are structured data that are handled specially by Polar.
 
   The key must be a string with a maximum length of **40 characters**.

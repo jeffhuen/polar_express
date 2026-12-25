@@ -7,8 +7,10 @@ defmodule PolarExpress.Schemas.CustomFieldText do
   """
 
   @typedoc """
+  * `catalog_id` - ID of the catalog that introduced this version of the custom field. None for custom fields not managed by declarative config. Nullable.
   * `created_at` - Creation timestamp of the object. Format: date-time.
   * `id` - The ID of the object. Format: uuid4.
+  * `is_current` - Whether this is the current version of the custom field.
   * `metadata`
   * `modified_at` - Last modification timestamp of the object. Nullable.
   * `name` - Name of the custom field.
@@ -20,8 +22,10 @@ defmodule PolarExpress.Schemas.CustomFieldText do
   @type t :: %__MODULE__{}
 
   defstruct [
+    :catalog_id,
     :created_at,
     :id,
+    :is_current,
     :metadata,
     :modified_at,
     :name,

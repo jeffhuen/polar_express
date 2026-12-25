@@ -5,9 +5,9 @@ defmodule PolarExpress.Schemas.CustomerPortalCustomerUpdate do
   """
 
   @typedoc """
-  * `billing_address` - Nullable.
-  * `billing_name` - Nullable.
-  * `default_payment_method_id` - Nullable.
+  * `billing_address`
+  * `billing_name` - Max length: 256.
+  * `default_payment_method_id` - Format: uuid4.
   * `tax_id` - Nullable.
   """
   @type t :: %__MODULE__{}

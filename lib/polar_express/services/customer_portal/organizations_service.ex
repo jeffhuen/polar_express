@@ -22,7 +22,11 @@ defmodule PolarExpress.Services.CustomerPortal.OrganizationsService do
       client,
       :get,
       "/v1/customer-portal/organizations/#{Client.encode_path_param(slug)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrganizationData)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/organizations/{slug}",
+        resource: PolarExpress.Schemas.CustomerOrganizationData
+      )
     )
   end
 end

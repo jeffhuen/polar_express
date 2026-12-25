@@ -9,12 +9,13 @@ defmodule PolarExpress.Schemas.CustomerOrganization do
   * `avatar_url` - Avatar URL shown in checkout, customer portal, emails etc. Nullable.
   * `created_at` - Creation timestamp of the object. Format: date-time.
   * `customer_portal_settings` - Settings related to the customer portal
+  * `display_name` - Organization name for display, falling back to the slug and then the ID.
   * `id` - The ID of the object. Format: uuid4.
   * `modified_at` - Last modification timestamp of the object. Nullable.
-  * `name` - Organization name shown in checkout, customer portal, emails etc.
+  * `name` - Organization name shown in checkout, customer portal, emails etc. Nullable.
   * `organization_features` - Feature flags for the customer portal.
   * `proration_behavior` - Proration behavior applied when customer updates their subscription from the portal.
-  * `slug` - Unique organization slug in checkout, customer portal and credit card statements.
+  * `slug` - Organization slug used in checkout, the customer portal and card statements. Nullable.
   """
   @type t :: %__MODULE__{}
 
@@ -23,6 +24,7 @@ defmodule PolarExpress.Schemas.CustomerOrganization do
     :avatar_url,
     :created_at,
     :customer_portal_settings,
+    :display_name,
     :id,
     :modified_at,
     :name,
@@ -38,7 +40,8 @@ defmodule PolarExpress.Schemas.CustomerOrganization do
     %{
       "customer_portal_settings" => PolarExpress.Schemas.OrganizationCustomerPortalSettings,
       "organization_features" => PolarExpress.Schemas.CustomerOrganizationFeatureSettings,
-      "proration_behavior" => PolarExpress.Schemas.SubscriptionProrationBehavior
+      "proration_behavior" =>
+        {:union, :variants, [PolarExpress.Schemas.SubscriptionProrationBehavior]}
     }
   end
 

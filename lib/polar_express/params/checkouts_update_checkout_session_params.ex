@@ -9,10 +9,10 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionParams do
   @typedoc """
   * `allow_discount_codes` - Whether to allow the customer to apply discount codes. If you apply a discount through `discount_id`, it'll still be applied, but the customer won't be able to change it.
   * `allow_trial` - Whether to enable the trial period for the checkout session. If `false`, the trial period will be disabled, even if the selected product has a trial configured.
-  * `amount`
-  * `currency`
+  * `amount` - Amount in cents, before discounts and taxes. Only useful for custom prices, it'll be ignored for fixed and free prices.
+  * `currency` - Max length: 3.
   * `custom_field_data` - Key-value object storing custom field values.
-  * `customer_billing_address`
+  * `customer_billing_address` - Billing address of the customer.
   * `customer_billing_name`
   * `customer_email`
   * `customer_ip_address`
@@ -31,6 +31,7 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionParams do
   * `customer_tax_id`
   * `discount_id` - ID of the discount to apply to the checkout.
   * `embed_origin` - If you plan to embed the checkout session, set this to the Origin of the embedding page. It'll allow the Polar iframe to communicate with the parent page.
+  * `external_product_id` - ID in your system of the product to checkout. Must be present in the checkout's product list. Can't be combined with `product_id`.
   * `is_business_customer`
   * `locale`
   * `metadata` - Key-value object allowing you to store additional information.
@@ -44,8 +45,7 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionParams do
     * A boolean
 
     You can store up to **50 key-value pairs**.
-  * `product_id` - ID of the product to checkout. Must be present in the checkout's product list.
-  * `product_price_id` - ID of the product price to checkout. Must correspond to a price present in the checkout's product list.
+  * `product_id` - ID of the product to checkout. Must be present in the checkout's product list. Format: uuid4.
   * `require_billing_address` - Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting. If you preset the billing address, this setting will be automatically set to `true`.
   * `return_url` - When set, a back button will be shown in the checkout to return to this URL.
   * `seats` - Number of seats for seat-based pricing.
@@ -69,11 +69,11 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionParams do
           customer_tax_id: String.t() | nil,
           discount_id: String.t() | nil,
           embed_origin: String.t() | nil,
+          external_product_id: String.t() | nil,
           is_business_customer: boolean() | nil,
           locale: String.t() | nil,
           metadata: map() | nil,
           product_id: String.t() | nil,
-          product_price_id: String.t() | nil,
           require_billing_address: boolean() | nil,
           return_url: String.t() | nil,
           seats: integer() | nil,
@@ -98,11 +98,11 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionParams do
     :customer_tax_id,
     :discount_id,
     :embed_origin,
+    :external_product_id,
     :is_business_customer,
     :locale,
     :metadata,
     :product_id,
-    :product_price_id,
     :require_billing_address,
     :return_url,
     :seats,

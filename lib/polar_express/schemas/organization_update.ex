@@ -7,19 +7,17 @@ defmodule PolarExpress.Schemas.OrganizationUpdate do
   @typedoc """
   * `avatar_url` - Nullable.
   * `country` - Two-letter country code (ISO 3166-1 alpha-2). Nullable.
-  * `customer_email_settings` - Nullable.
-  * `customer_portal_settings` - Nullable.
-  * `default_presentment_currency` - Default presentment currency for the organization Nullable.
-  * `default_tax_behavior` - Default tax behavior applied on products. Nullable.
-  * `details` - Additional, private, business details Polar needs about active organizations for compliance (KYC). Nullable.
-  * `dispute_settings` - Nullable.
+  * `customer_email_settings`
+  * `customer_portal_settings`
+  * `default_presentment_currency` - Default presentment currency for the organization
+  * `default_tax_behavior` - Default tax behavior applied on products.
+  * `details` - Additional, private, business details Polar needs about active organizations for compliance (KYC).
+  * `dispute_settings`
   * `email` - Public support email. Nullable.
-  * `embed_hosts` - Nullable.
-  * `feature_settings` - Nullable.
-  * `name` - Nullable.
-  * `socials` - Links to social profiles. Nullable. **Deprecated.**
-  * `sso_enforced` - Whether members must access this organization through its SSO connection. Turning this on requires an active SSO session for this organization and at least one enabled SSO connection. Nullable.
-  * `subscription_settings` - Nullable.
+  * `feature_settings`
+  * `name`
+  * `sso_enforced` - Whether members must access this organization through its SSO connection. Turning this on requires an active SSO session for this organization and at least one enabled SSO connection.
+  * `subscription_settings`
   * `website` - Official website of the organization. Nullable.
   """
   @type t :: %__MODULE__{}
@@ -34,10 +32,8 @@ defmodule PolarExpress.Schemas.OrganizationUpdate do
     :details,
     :dispute_settings,
     :email,
-    :embed_hosts,
     :feature_settings,
     :name,
-    :socials,
     :sso_enforced,
     :subscription_settings,
     :website
@@ -52,11 +48,10 @@ defmodule PolarExpress.Schemas.OrganizationUpdate do
       "customer_portal_settings" => PolarExpress.Schemas.OrganizationCustomerPortalSettings,
       "default_presentment_currency" => PolarExpress.Schemas.PresentmentCurrency,
       "default_tax_behavior" => PolarExpress.Schemas.TaxBehaviorOption,
-      "details" => PolarExpress.Schemas.OrganizationDetails,
+      "details" => PolarExpress.Schemas.OrganizationDetailsInput,
       "dispute_settings" => PolarExpress.Schemas.OrganizationDisputeSettingsUpdate,
       "feature_settings" => PolarExpress.Schemas.OrganizationFeatureSettingsUpdate,
-      "socials" => PolarExpress.Schemas.OrganizationSocialLink,
-      "subscription_settings" => PolarExpress.Schemas.OrganizationSubscriptionSettings
+      "subscription_settings" => PolarExpress.Schemas.OrganizationSubscriptionSettingsInput
     }
   end
 end

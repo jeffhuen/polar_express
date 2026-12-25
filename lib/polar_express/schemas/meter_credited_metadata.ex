@@ -5,13 +5,25 @@ defmodule PolarExpress.Schemas.MeterCreditedMetadata do
   """
 
   @typedoc """
+  * `catalog_migration_id`
+  * `from_meter_id`
   * `meter_id`
+  * `reason` - Possible values: `benefit`, `manual`, `meter_version_change`, `overdraft`.
   * `rollover`
+  * `subscription_id`
   * `units`
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:meter_id, :rollover, :units]
+  defstruct [
+    :catalog_migration_id,
+    :from_meter_id,
+    :meter_id,
+    :reason,
+    :rollover,
+    :subscription_id,
+    :units
+  ]
 
   @schema_name "MeterCreditedMetadata"
   def schema_name, do: @schema_name

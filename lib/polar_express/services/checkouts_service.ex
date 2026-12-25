@@ -24,7 +24,11 @@ defmodule PolarExpress.Services.CheckoutsService do
       client,
       :post,
       "/v1/checkouts/client/#{Client.encode_path_param(client_secret)}/confirm",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CheckoutPublicConfirmed)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/checkouts/client/{client_secret}/confirm",
+        resource: PolarExpress.Schemas.CheckoutPublicConfirmed
+      )
     )
   end
 
@@ -64,7 +68,11 @@ defmodule PolarExpress.Services.CheckoutsService do
       client,
       :get,
       "/v1/checkouts/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Checkout)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/checkouts/{id}",
+        resource: PolarExpress.Schemas.Checkout
+      )
     )
   end
 
@@ -82,7 +90,11 @@ defmodule PolarExpress.Services.CheckoutsService do
       client,
       :get,
       "/v1/checkouts/client/#{Client.encode_path_param(client_secret)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CheckoutPublic)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/checkouts/client/{client_secret}",
+        resource: PolarExpress.Schemas.CheckoutPublic
+      )
     )
   end
 
@@ -122,7 +134,11 @@ defmodule PolarExpress.Services.CheckoutsService do
       client,
       :patch,
       "/v1/checkouts/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Checkout)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/checkouts/{id}",
+        resource: PolarExpress.Schemas.Checkout
+      )
     )
   end
 
@@ -140,7 +156,11 @@ defmodule PolarExpress.Services.CheckoutsService do
       client,
       :patch,
       "/v1/checkouts/client/#{Client.encode_path_param(client_secret)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CheckoutPublic)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/checkouts/client/{client_secret}",
+        resource: PolarExpress.Schemas.CheckoutPublic
+      )
     )
   end
 end

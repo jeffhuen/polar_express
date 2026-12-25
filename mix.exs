@@ -2,7 +2,7 @@ defmodule PolarExpress.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/jeffhuen/polar_express"
-  @version "0.3.1"
+  @version "0.4.0-dev"
 
   def project do
     [
@@ -100,6 +100,7 @@ defmodule PolarExpress.MixProject do
         "guides/webhooks.md",
         "guides/testing.md",
         "guides/telemetry.md",
+        "guides/upgrading-to-0.4.md",
         "CHANGELOG.md"
       ],
       groups_for_extras: [
@@ -108,7 +109,8 @@ defmodule PolarExpress.MixProject do
           "guides/igniter-installer.md",
           "guides/webhooks.md",
           "guides/testing.md",
-          "guides/telemetry.md"
+          "guides/telemetry.md",
+          "guides/upgrading-to-0.4.md"
         ]
       ],
       groups_for_modules: [

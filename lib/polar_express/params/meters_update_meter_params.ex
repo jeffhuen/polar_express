@@ -10,6 +10,7 @@ defmodule PolarExpress.Params.MetersUpdateMeterParams do
   * `aggregation` - The aggregation to apply on the filtered events to calculate the meter.
   * `custom_label` - The label for the custom unit. Required when unit is 'custom'.
   * `custom_multiplier` - The multiplier to convert from base unit to display scale. Required when unit is 'custom'.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. It must start with a letter or digit and contain only letters, digits, `_`, `-`, `.` and `:`.
   * `filter` - The filter to apply on events that'll be used to calculate the meter.
   * `is_archived` - Whether the meter is archived. Archived meters are no longer used for billing.
   * `metadata` - Key-value object allowing you to store additional information.
@@ -23,13 +24,14 @@ defmodule PolarExpress.Params.MetersUpdateMeterParams do
     * A boolean
 
     You can store up to **50 key-value pairs**.
-  * `name` - The name of the meter. Will be shown on customer's invoices and usage.
+  * `name` - The name of the meter. Will be shown on customer's invoices and usage. Max length: 128.
   * `unit` - The unit of the meter.
   """
   @type t :: %__MODULE__{
           aggregation: map() | nil,
           custom_label: String.t() | nil,
           custom_multiplier: integer() | nil,
+          external_id: String.t() | nil,
           filter: map() | nil,
           is_archived: boolean() | nil,
           metadata: map() | nil,
@@ -41,6 +43,7 @@ defmodule PolarExpress.Params.MetersUpdateMeterParams do
     :aggregation,
     :custom_label,
     :custom_multiplier,
+    :external_id,
     :filter,
     :is_archived,
     :metadata,

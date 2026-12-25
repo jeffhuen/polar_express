@@ -13,12 +13,26 @@ defmodule PolarExpress.Generator.RegistryGenerator do
     [generate_event_types(spec.event_types), generate_api_version(spec.api_version)]
   end
 
+  # A malformed version would generate a header that Polar answers with 404.
   defp generate_api_version(version) do
+    unless is_binary(version) and Regex.match?(~r/\A\d{4}-\d{2}\z/, version) do
+      raise ArgumentError,
+            "expected the spec's info.version to be a YYYY-MM Polar API version, " <>
+              "got: #{inspect(version)}"
+    end
+
     content = """
     #{@file_header}
     defmodule PolarExpress.APIVersion do
-      @moduledoc false
+      @moduledoc \"\"\"
+      The Polar API version this SDK release was generated from.
 
+      The client sends it as the `Polar-Version` header on every request, so
+      the typed structs match what the server returns. Pass `:api_version` to
+      `PolarExpress.client/2`, or to a single request, to send another version.
+      \"\"\"
+
+      @doc "Returns the Polar API version this SDK release was generated from."
       @spec version() :: String.t()
       def version, do: #{inspect(version)}
     end

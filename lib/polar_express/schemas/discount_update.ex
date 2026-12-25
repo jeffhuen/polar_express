@@ -2,16 +2,22 @@
 defmodule PolarExpress.Schemas.DiscountUpdate do
   @moduledoc """
   DiscountUpdate
+
+  Schema to update a discount.
   """
 
   @typedoc """
-  * `amount` - Nullable. **Deprecated.**
-  * `amounts` - Nullable.
-  * `basis_points` - Nullable.
+  * `amounts` - Map of currency to fixed amount to discount from the total. This allows specifying different discount amounts for different currencies.
+  * `basis_points` - Discount percentage in basis points.
+
+  A basis point is 1/100th of a percent.
+  For example, to create a 25.5% discount, set this to 2550.
   * `code` - Code customers can use to apply the discount during checkout. Must be between 3 and 256 characters long and contain only alphanumeric characters.If not provided, the discount can only be applied via the API. Nullable.
-  * `currency` - Nullable. **Deprecated.**
-  * `duration` - Nullable.
-  * `duration_in_months` - Nullable.
+  * `duration`
+  * `duration_in_months` - Number of months the discount should be applied.
+
+  For this to work on yearly pricing, you should multiply this by 12.
+  For example, to apply the discount for 2 years, set this to 24.
   * `ends_at` - Optional timestamp after which the discount is no longer redeemable. Nullable.
   * `max_redemptions` - Optional maximum number of times the discount can be redeemed. Nullable.
   * `max_redemptions_per_customer` - Optional maximum number of times the discount can be redeemed by a single customer. Nullable.
@@ -26,19 +32,17 @@ defmodule PolarExpress.Schemas.DiscountUpdate do
   * A boolean
 
   You can store up to **50 key-value pairs**.
-  * `name` - Nullable.
-  * `products` - Nullable.
+  * `name` - Name of the discount. Will be displayed to the customer when the discount is applied.
+  * `products` - List of product IDs the discount can be applied to.
   * `starts_at` - Optional timestamp after which the discount is redeemable. Nullable.
-  * `type` - Nullable.
+  * `type`
   """
   @type t :: %__MODULE__{}
 
   defstruct [
-    :amount,
     :amounts,
     :basis_points,
     :code,
-    :currency,
     :duration,
     :duration_in_months,
     :ends_at,
@@ -56,7 +60,6 @@ defmodule PolarExpress.Schemas.DiscountUpdate do
 
   def __inner_types__ do
     %{
-      "currency" => PolarExpress.Schemas.PresentmentCurrency,
       "duration" => PolarExpress.Schemas.DiscountDuration,
       "type" => PolarExpress.Schemas.DiscountType
     }

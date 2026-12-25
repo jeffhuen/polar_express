@@ -7,15 +7,18 @@ defmodule PolarExpress.Params.SubscriptionsListSubscriptionsParams do
   * `cancel_at_period_end` - Filter by subscriptions that are set to cancel at period end.
   * `canceled_at_after` - Filter by cancellation date (after or equal to).
   * `canceled_at_before` - Filter by cancellation date (before or equal to).
+  * `catalog_migration_id` - Filter by the catalog migration that scheduled the subscription's product change, whether the change is pending or already applied.
   * `customer_cancellation_reason` - Filter by customer cancellation reason.
   * `customer_id` - Filter by customer ID.
   * `discount_id` - Filter by discount ID.
   * `external_customer_id` - Filter by customer external ID.
+  * `external_product_id` - Filter by product external ID.
   * `limit` - Size of a page, defaults to 10. Maximum is 100.
   * `metadata` - Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
   * `organization_id` - Filter by organization ID.
   * `page` - Page number, defaults to 1.
   * `product_id` - Filter by product ID.
+  * `query` - Filter by customer name, email or external ID, or a subscription or customer ID.
   * `sorting` - Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
   * `started_after` - Only include subscriptions started after this date.
   * `started_before` - Only include subscriptions started before this date.
@@ -26,15 +29,18 @@ defmodule PolarExpress.Params.SubscriptionsListSubscriptionsParams do
           cancel_at_period_end: boolean() | nil,
           canceled_at_after: String.t() | nil,
           canceled_at_before: String.t() | nil,
+          catalog_migration_id: String.t() | [String.t()] | nil,
           customer_cancellation_reason: String.t() | [String.t()] | nil,
           customer_id: String.t() | [String.t()] | nil,
           discount_id: String.t() | [String.t()] | nil,
           external_customer_id: String.t() | [String.t()] | nil,
+          external_product_id: String.t() | [String.t()] | nil,
           limit: integer() | nil,
           metadata: map() | nil,
           organization_id: String.t() | [String.t()] | nil,
           page: integer() | nil,
           product_id: String.t() | [String.t()] | nil,
+          query: String.t() | nil,
           sorting: String.t() | [String.t()] | nil,
           started_after: String.t() | nil,
           started_before: String.t() | nil,
@@ -46,15 +52,18 @@ defmodule PolarExpress.Params.SubscriptionsListSubscriptionsParams do
     :cancel_at_period_end,
     :canceled_at_after,
     :canceled_at_before,
+    :catalog_migration_id,
     :customer_cancellation_reason,
     :customer_id,
     :discount_id,
     :external_customer_id,
+    :external_product_id,
     :limit,
     :metadata,
     :organization_id,
     :page,
     :product_id,
+    :query,
     :sorting,
     :started_after,
     :started_before,

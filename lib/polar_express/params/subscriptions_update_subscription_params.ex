@@ -42,6 +42,7 @@ defmodule PolarExpress.Params.SubscriptionsUpdateSubscriptionParams do
     * `too_complex`: Customer considers the service too complicated.
     * `other`: Other reason(s).
   * `discount_id` - Update the subscription to apply a new discount. If set to `null`, the discount will be removed. The change will be applied on the next billing cycle.
+  * `external_product_id` - Update subscription to another product, referenced by its ID in your system. Resolves to the current version of the product. Can't be combined with `product_id`.
   * `metadata` - Key-value object allowing you to store additional information.
 
     The key must be a string with a maximum length of **40 characters**.
@@ -58,7 +59,7 @@ defmodule PolarExpress.Params.SubscriptionsUpdateSubscriptionParams do
     Or cancel a scheduled pause on a subscription set to be paused at
     period end.
   * `pending_update` - Clear the pending subscription update. Set to null to remove scheduled changes.
-  * `product_id` - Update subscription to another product.
+  * `product_id` - Update subscription to another product. Format: uuid4.
   * `proration_behavior` - Determine how to handle the proration billing. If not provided, will use the default organization setting.
   * `resume` - Resume a paused subscription immediately, starting a new billing period and charging the customer. Possible values: `true`.
   * `resumes_at` - Date at which the paused subscription should automatically resume.
@@ -66,6 +67,11 @@ defmodule PolarExpress.Params.SubscriptionsUpdateSubscriptionParams do
     If not set, the subscription stays paused until it is resumed manually.
     Must be after the current period end.
   * `revoke` - Cancel and revoke an active subscription immediately Possible values: `true`.
+  * `scope` - Which part of the pending update to clear.
+
+    * `all`: Clear the whole pending update.
+    * `migration`: Clear only the product change a catalog migration scheduled. Seat, unit and discount changes stay scheduled.
+    * `changes`: Clear the seat, unit and discount changes, and keep the product change a catalog migration scheduled.
   * `seats` - Update the number of seats for this subscription.
   * `trial_end` - Set or extend the trial period of the subscription. If set to `now`, the trial will end immediately and the first billing cycle will be charged synchronously. The subscription remains trialing if the payment fails.
   * `units` - Update the number of units for this subscription.
@@ -76,6 +82,7 @@ defmodule PolarExpress.Params.SubscriptionsUpdateSubscriptionParams do
           customer_cancellation_comment: String.t() | nil,
           customer_cancellation_reason: String.t() | nil,
           discount_id: String.t() | nil,
+          external_product_id: String.t() | nil,
           metadata: map() | nil,
           pause_at_period_end: boolean() | nil,
           pending_update: nil,
@@ -84,6 +91,7 @@ defmodule PolarExpress.Params.SubscriptionsUpdateSubscriptionParams do
           resume: boolean() | nil,
           resumes_at: String.t() | nil,
           revoke: boolean() | nil,
+          scope: String.t() | nil,
           seats: integer() | nil,
           trial_end: String.t() | nil,
           units: integer() | nil
@@ -95,6 +103,7 @@ defmodule PolarExpress.Params.SubscriptionsUpdateSubscriptionParams do
     :customer_cancellation_comment,
     :customer_cancellation_reason,
     :discount_id,
+    :external_product_id,
     :metadata,
     :pause_at_period_end,
     :pending_update,
@@ -103,6 +112,7 @@ defmodule PolarExpress.Params.SubscriptionsUpdateSubscriptionParams do
     :resume,
     :resumes_at,
     :revoke,
+    :scope,
     :seats,
     :trial_end,
     :units

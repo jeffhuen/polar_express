@@ -8,8 +8,8 @@ defmodule PolarExpress.Params.CustomerPortal.CustomersUpdateCustomerParams do
 
   @typedoc """
   * `billing_address`
-  * `billing_name`
-  * `default_payment_method_id`
+  * `billing_name` - Max length: 256.
+  * `default_payment_method_id` - Format: uuid4.
   * `tax_id`
   """
   @type t :: %__MODULE__{

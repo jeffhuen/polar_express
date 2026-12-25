@@ -157,6 +157,7 @@ client = PolarExpress.client("pk_test_other_key", max_retries: 5)
 - [Webhooks](guides/webhooks.md) — signature verification, WebhookPlug setup, typed event modules
 - [Testing](guides/testing.md) — process-scoped HTTP stubs with `async: true` support
 - [Telemetry](guides/telemetry.md) — request lifecycle events, logging, metrics
+- [Upgrade to 0.4](guides/upgrading-to-0.4.md) — the changes to make for Polar API `2027-01`
 
 ## Development
 
@@ -181,11 +182,11 @@ The SDK is auto-generated from Polar's versioned
 [OpenAPI spec](https://github.com/polarsource/polar/tree/main/docs/openapi)
 via `mix polar_express.generate`. The generator produces:
 
-- **38 service modules** matching the TypeScript SDK layout
+- **40 service modules** matching the TypeScript SDK layout
 - **Response schema modules** for structs, enums and unions
-- **111 params modules** with `@typedoc` field annotations
-- **1 registry** (event types)
-- **43 event modules** for typed webhook event handling (42 event types + unknown-event fallback)
+- **125 params modules** with `@typedoc` field annotations
+- **2 registries** (event types, API version)
+- **45 event modules** for typed webhook event handling (44 event types + unknown-event fallback)
 
 A small set of [overrides](lib/polar_express/generator/overrides.ex) handle
 cases where the spec's metadata doesn't match the TypeScript SDK's service layout.

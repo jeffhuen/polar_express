@@ -3,53 +3,65 @@ defmodule PolarExpress.Params.OrdersListOrdersParams do
   @moduledoc "Parameters for orders list orders."
 
   @typedoc """
+  * `billing_reason` - Filter by billing reason.
   * `checkout_id` - Filter by checkout ID.
   * `created_after` - Only include orders created after this date
   * `created_before` - Only include orders created before this date
+  * `custom_field_slug` - Only include orders with a value for one of these custom fields.
   * `customer_id` - Filter by customer ID.
   * `discount_id` - Filter by discount ID.
   * `external_customer_id` - Filter by customer external ID.
+  * `external_product_id` - Filter by product external ID.
   * `limit` - Size of a page, defaults to 10. Maximum is 100.
   * `metadata` - Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
   * `organization_id` - Filter by organization ID.
   * `page` - Page number, defaults to 1.
   * `product_billing_type` - Filter by product billing type. `recurring` will filter data corresponding to subscriptions creations or renewals. `one_time` will filter data corresponding to one-time purchases.
   * `product_id` - Filter by product ID.
+  * `query` - Filter by customer name, email or external ID, invoice number, or an order, customer, subscription or checkout ID.
   * `sorting` - Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
   * `status` - Filter by order status.
   * `subscription_id` - Filter by subscription ID.
   """
   @type t :: %__MODULE__{
+          billing_reason: String.t() | [String.t()] | nil,
           checkout_id: String.t() | [String.t()] | nil,
           created_after: String.t() | nil,
           created_before: String.t() | nil,
+          custom_field_slug: String.t() | [String.t()] | nil,
           customer_id: String.t() | [String.t()] | nil,
           discount_id: String.t() | [String.t()] | nil,
           external_customer_id: String.t() | [String.t()] | nil,
+          external_product_id: String.t() | [String.t()] | nil,
           limit: integer() | nil,
           metadata: map() | nil,
           organization_id: String.t() | [String.t()] | nil,
           page: integer() | nil,
           product_billing_type: String.t() | [String.t()] | nil,
           product_id: String.t() | [String.t()] | nil,
+          query: String.t() | nil,
           sorting: String.t() | [String.t()] | nil,
           status: String.t() | [String.t()] | nil,
           subscription_id: String.t() | [String.t()] | nil
         }
 
   defstruct [
+    :billing_reason,
     :checkout_id,
     :created_after,
     :created_before,
+    :custom_field_slug,
     :customer_id,
     :discount_id,
     :external_customer_id,
+    :external_product_id,
     :limit,
     :metadata,
     :organization_id,
     :page,
     :product_billing_type,
     :product_id,
+    :query,
     :sorting,
     :status,
     :subscription_id

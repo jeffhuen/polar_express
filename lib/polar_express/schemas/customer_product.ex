@@ -10,6 +10,7 @@ defmodule PolarExpress.Schemas.CustomerProduct do
   * `benefits` - List of benefits granted by the product.
   * `created_at` - Creation timestamp of the object. Format: date-time.
   * `description` - The description of the product. Nullable.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. Nullable.
   * `id` - The ID of the object. Format: uuid4.
   * `is_archived` - Whether the product is archived and no longer available.
   * `is_recurring` - Whether the product is a subscription.
@@ -32,6 +33,7 @@ defmodule PolarExpress.Schemas.CustomerProduct do
     :benefits,
     :created_at,
     :description,
+    :external_id,
     :id,
     :is_archived,
     :is_recurring,
@@ -57,9 +59,7 @@ defmodule PolarExpress.Schemas.CustomerProduct do
       "benefits" => PolarExpress.Schemas.BenefitPublic,
       "medias" => PolarExpress.Schemas.ProductMediaFileRead,
       "meter_interval" => PolarExpress.Schemas.RecurringInterval,
-      "prices" =>
-        {:union, :variants,
-         [PolarExpress.Schemas.LegacyRecurringProductPrice, PolarExpress.Schemas.ProductPrice]},
+      "prices" => PolarExpress.Schemas.ProductPrice,
       "recurring_interval" => PolarExpress.Schemas.RecurringInterval,
       "trial_interval" => PolarExpress.Schemas.TrialInterval,
       "visibility" => PolarExpress.Schemas.ProductVisibility

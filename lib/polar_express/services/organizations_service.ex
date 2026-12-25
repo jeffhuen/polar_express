@@ -8,6 +8,33 @@ defmodule PolarExpress.Services.OrganizationsService do
   alias PolarExpress.Client
 
   @doc """
+  Add Organization Embed Hosts
+
+  Allow hosts to embed an organization's checkout.
+
+  Hosts already on the list are left as they are.
+
+  **Scopes**: `organizations:write`
+
+  See `PolarExpress.Params.OrganizationsAddOrganizationEmbedHostsParams` for parameter details.
+  """
+  @spec add_organization_embed_hosts(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.OrganizationEmbedHosts.t()}
+          | {:error, PolarExpress.Error.t()}
+  def add_organization_embed_hosts(client, id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :post,
+      "/v1/organizations/#{Client.encode_path_param(id)}/embed-hosts",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/embed-hosts",
+        resource: PolarExpress.Schemas.OrganizationEmbedHosts
+      )
+    )
+  end
+
+  @doc """
   Create Organization
 
   Create an organization.
@@ -43,7 +70,60 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :get,
       "/v1/organizations/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Organization)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}",
+        resource: PolarExpress.Schemas.Organization
+      )
+    )
+  end
+
+  @doc """
+  Get Organization by External ID
+
+  Get an organization by external ID.
+
+  **Scopes**: `organizations:read` `organizations:write`
+
+  See `PolarExpress.Params.OrganizationsGetOrganizationByExternalIdParams` for parameter details.
+  """
+  @spec get_organization_by_external_id(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.Organization.t()} | {:error, PolarExpress.Error.t()}
+  def get_organization_by_external_id(client, external_id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :get,
+      "/v1/organizations/external/#{Client.encode_path_param(external_id)}",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/external/{external_id}",
+        resource: PolarExpress.Schemas.Organization
+      )
+    )
+  end
+
+  @doc """
+  List Organization Embed Hosts
+
+  List the hosts allowed to embed an organization's checkout.
+
+  **Scopes**: `organizations:read` `organizations:write`
+
+  See `PolarExpress.Params.OrganizationsListOrganizationEmbedHostsParams` for parameter details.
+  """
+  @spec list_organization_embed_hosts(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.OrganizationEmbedHosts.t()}
+          | {:error, PolarExpress.Error.t()}
+  def list_organization_embed_hosts(client, id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :get,
+      "/v1/organizations/#{Client.encode_path_param(id)}/embed-hosts",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/embed-hosts",
+        resource: PolarExpress.Schemas.OrganizationEmbedHosts
+      )
     )
   end
 
@@ -68,6 +148,33 @@ defmodule PolarExpress.Services.OrganizationsService do
   end
 
   @doc """
+  Remove Organization Embed Host
+
+  Stop a host from embedding an organization's checkout.
+
+  Embeds on that host stop working at once.
+
+  **Scopes**: `organizations:write`
+
+  See `PolarExpress.Params.OrganizationsRemoveOrganizationEmbedHostParams` for parameter details.
+  """
+  @spec remove_organization_embed_host(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.OrganizationEmbedHosts.t()}
+          | {:error, PolarExpress.Error.t()}
+  def remove_organization_embed_host(client, id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :delete,
+      "/v1/organizations/#{Client.encode_path_param(id)}/embed-hosts",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/embed-hosts",
+        resource: PolarExpress.Schemas.OrganizationEmbedHosts
+      )
+    )
+  end
+
+  @doc """
   Update Organization
 
   Update an organization.
@@ -83,7 +190,35 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :patch,
       "/v1/organizations/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Organization)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}",
+        resource: PolarExpress.Schemas.Organization
+      )
+    )
+  end
+
+  @doc """
+  Update Organization by External ID
+
+  Update an organization by external ID.
+
+  **Scopes**: `organizations:write`
+
+  See `PolarExpress.Params.OrganizationsUpdateOrganizationByExternalIdParams` for parameter details.
+  """
+  @spec update_organization_by_external_id(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.Organization.t()} | {:error, PolarExpress.Error.t()}
+  def update_organization_by_external_id(client, external_id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :patch,
+      "/v1/organizations/external/#{Client.encode_path_param(external_id)}",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/external/{external_id}",
+        resource: PolarExpress.Schemas.Organization
+      )
     )
   end
 end

@@ -111,10 +111,6 @@ defmodule Mix.Tasks.PolarExpress.Generate do
   end
 
   defp validate_spec(spec) do
-    unless is_binary(spec.api_version) do
-      Mix.raise("OpenAPI spec has no info.version")
-    end
-
     validate_endpoint_coverage(spec)
     validate_override_keys(spec)
   end

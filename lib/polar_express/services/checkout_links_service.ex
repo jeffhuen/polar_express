@@ -43,7 +43,7 @@ defmodule PolarExpress.Services.CheckoutLinksService do
       client,
       :delete,
       "/v1/checkout-links/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/checkout-links/{id}")
     )
   end
 
@@ -63,7 +63,11 @@ defmodule PolarExpress.Services.CheckoutLinksService do
       client,
       :get,
       "/v1/checkout-links/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CheckoutLink)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/checkout-links/{id}",
+        resource: PolarExpress.Schemas.CheckoutLink
+      )
     )
   end
 
@@ -103,7 +107,11 @@ defmodule PolarExpress.Services.CheckoutLinksService do
       client,
       :patch,
       "/v1/checkout-links/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CheckoutLink)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/checkout-links/{id}",
+        resource: PolarExpress.Schemas.CheckoutLink
+      )
     )
   end
 end

@@ -8,6 +8,7 @@ defmodule PolarExpress.Params.BenefitsCreateBenefitParams do
 
   @typedoc """
   * `description` - The description of the benefit. Will be displayed on products having this benefit. Max length: 42.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. It must start with a letter or digit and contain only letters, digits, `_`, `-`, `.` and `:`.
   * `metadata` - Key-value object allowing you to store additional information.
 
     The key must be a string with a maximum length of **40 characters**.
@@ -26,6 +27,7 @@ defmodule PolarExpress.Params.BenefitsCreateBenefitParams do
   """
   @type t :: %__MODULE__{
           description: String.t(),
+          external_id: String.t() | nil,
           metadata: map() | nil,
           organization_id: String.t() | nil,
           properties: map(),
@@ -33,5 +35,13 @@ defmodule PolarExpress.Params.BenefitsCreateBenefitParams do
           visibility: String.t() | nil
         }
 
-  defstruct [:description, :metadata, :organization_id, :properties, :type, :visibility]
+  defstruct [
+    :description,
+    :external_id,
+    :metadata,
+    :organization_id,
+    :properties,
+    :type,
+    :visibility
+  ]
 end

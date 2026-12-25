@@ -2,13 +2,13 @@
 defmodule PolarExpress.Schemas.DiscountFixedCreate do
   @moduledoc """
   DiscountFixedCreate
+
+  Schema to create a fixed amount discount.
   """
 
   @typedoc """
-  * `amount` - Nullable. **Deprecated.**
-  * `amounts` - Nullable.
+  * `amounts` - Map of currency to fixed amount to discount from the total. This allows specifying different discount amounts for different currencies.
   * `code` - Code customers can use to apply the discount during checkout. Must be between 3 and 256 characters long and contain only alphanumeric characters.If not provided, the discount can only be applied via the API. Nullable.
-  * `currency` - Nullable. **Deprecated.**
   * `duration` - For subscriptions, determines if the discount should be applied once on the first invoice, forever, or for a certain number of months determined by `duration_in_months`.
   * `duration_in_months` - Number of months the discount should be applied.
 
@@ -39,10 +39,8 @@ defmodule PolarExpress.Schemas.DiscountFixedCreate do
   @type t :: %__MODULE__{}
 
   defstruct [
-    :amount,
     :amounts,
     :code,
-    :currency,
     :duration,
     :duration_in_months,
     :ends_at,
@@ -61,7 +59,6 @@ defmodule PolarExpress.Schemas.DiscountFixedCreate do
 
   def __inner_types__ do
     %{
-      "currency" => PolarExpress.Schemas.PresentmentCurrency,
       "duration" => PolarExpress.Schemas.DiscountDuration
     }
   end

@@ -7,8 +7,8 @@ defmodule PolarExpress.Schemas.CustomerPortalMemberUpdate do
   """
 
   @typedoc """
-  * `name` - The new name for the member. Nullable.
-  * `role` - The new role for the member. Nullable.
+  * `name` - The new name for the member. Max length: 256.
+  * `role` - The new role for the member.
   """
   @type t :: %__MODULE__{}
 
