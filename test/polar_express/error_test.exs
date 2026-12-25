@@ -6,7 +6,7 @@ defmodule PolarExpress.ErrorTest do
   describe "from_response/3" do
     test "parses a 401 authentication error" do
       body = JSON.encode!(%{"detail" => "Invalid API key"})
-      error = Error.from_response(401, body, [{"request-id", "req_abc"}])
+      error = Error.from_response(401, body, [{"rndr-id", "req_abc"}])
 
       assert error.type == :authentication_error
       assert error.message == "Invalid API key"
@@ -80,10 +80,14 @@ defmodule PolarExpress.ErrorTest do
       assert error.http_body == "not json"
     end
 
-    test "reads x-request-id header" do
-      body = JSON.encode!(%{"detail" => "Error"})
-      error = Error.from_response(500, body, [{"x-request-id", "req_xyz"}])
-      assert error.request_id == "req_xyz"
+    test "identifies a request by Rndr-Id, or by CF-Ray when Cloudflare answered" do
+      cloudflare = [{"cf-ray", "ray_1"}]
+
+      assert Error.from_response(500, "{}", cloudflare ++ [{"rndr-id", "req_1"}]).request_id ==
+               "req_1"
+
+      assert Error.from_response(522, "", cloudflare).request_id == "ray_1"
+      assert Error.from_response(500, "{}", []).request_id == nil
     end
   end
 

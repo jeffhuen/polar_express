@@ -8,7 +8,9 @@ defmodule PolarExpress.ClientTest do
 
   alias PolarExpress.Client
   alias PolarExpress.Params.ClientTestParams
+  alias PolarExpress.Services.CustomersService
   alias PolarExpress.Services.OrdersService
+  alias PolarExpress.Services.OrganizationDomainsService
   alias PolarExpress.Test.Fixtures, as: F
 
   describe "client/0" do
@@ -189,7 +191,7 @@ defmodule PolarExpress.ClientTest do
             "detail" => "Organization not found."
           })
 
-        {404, [{"x-request-id", "req_abc"}], body}
+        {404, [{"rndr-id", "req_abc"}], body}
       end)
 
       client = PolarExpress.client("pk_test_123")
@@ -211,7 +213,7 @@ defmodule PolarExpress.ClientTest do
             "detail" => "Invalid parameters provided."
           })
 
-        {422, [{"x-request-id", "req_val"}], body}
+        {422, [{"rndr-id", "req_val"}], body}
       end)
 
       client = PolarExpress.client("pk_test_123")
@@ -813,7 +815,7 @@ defmodule PolarExpress.ClientTest do
 
     test "emits start and stop events on success" do
       PolarExpress.Test.stub(fn _req ->
-        {200, [{"x-request-id", "req_test_123"}], ~s({"id": "org_1"})}
+        {200, [{"rndr-id", "req_test_123"}], ~s({"id": "org_1"})}
       end)
 
       client = PolarExpress.client("pk_test_123")
@@ -840,7 +842,7 @@ defmodule PolarExpress.ClientTest do
         body =
           JSON.encode!(%{"type" => "ResourceNotFound", "detail" => "Not found"})
 
-        {404, [{"x-request-id", "req_fail"}], body}
+        {404, [{"rndr-id", "req_fail"}], body}
       end)
 
       client = PolarExpress.client("pk_test_123")
@@ -863,9 +865,9 @@ defmodule PolarExpress.ClientTest do
         Process.put(:telemetry_attempt, attempt + 1)
 
         if attempt == 0 do
-          {500, [{"x-request-id", "req_retry_0"}], ~s({"detail": "Server error"})}
+          {500, [{"rndr-id", "req_retry_0"}], ~s({"detail": "Server error"})}
         else
-          {200, [{"x-request-id", "req_retry_1"}], ~s({"id": "org_ok"})}
+          {200, [{"rndr-id", "req_retry_1"}], ~s({"id": "org_ok"})}
         end
       end)
 
@@ -887,6 +889,36 @@ defmodule PolarExpress.ClientTest do
       assert_receive {:telemetry, :stop, _, %{request_id: nil}}
     end
 
+    test "route is the path template, so that IDs do not reach metric tags" do
+      PolarExpress.Test.stub(fn _req -> {200, [], ~s({"id": "cus_1"})} end)
+      client = PolarExpress.client("pk_test_123")
+
+      {:ok, _} = CustomersService.get_customer_by_external_id(client, "jane@example.com")
+
+      metadata = %{
+        path: "/v1/customers/external/jane%40example.com",
+        route: "/v1/customers/external/{external_id}"
+      }
+
+      assert_receive {:telemetry, :start, _, start}
+      assert Map.take(start, [:path, :route]) == metadata
+      assert_receive {:telemetry, :stop, _, stop}
+      assert Map.take(stop, [:path, :route]) == metadata
+    end
+
+    test "route is the path unless a direct call passes :route" do
+      PolarExpress.Test.stub(fn _req -> {200, [], "{}"} end)
+      client = PolarExpress.client("pk_test_123")
+
+      for mode <- [:request, :raw_request, :stream_request] do
+        call(mode, client, :get, "/v1/orders/", [])
+        assert_receive {:telemetry, :stop, _, %{route: "/v1/orders/"}}
+
+        call(mode, client, :get, "/v1/orders/o_1", route: "/v1/orders/{id}")
+        assert_receive {:telemetry, :stop, _, %{path: "/v1/orders/o_1", route: "/v1/orders/{id}"}}
+      end
+    end
+
     test "includes server in telemetry metadata" do
       PolarExpress.Test.stub(fn _req ->
         {200, [], ~s({"ok": true})}
@@ -905,9 +937,28 @@ defmodule PolarExpress.ClientTest do
       attach_telemetry([:start, :stop, :exception])
     end
 
+    test "later pages of a list keep its route" do
+      PolarExpress.Test.stub(fn %{url: url} ->
+        page = if url =~ "page=2", do: 2, else: 1
+        {200, [], ~s({"items":[{"id":"#{page}"}],"pagination":{"total_count":2,"max_page":2}})}
+      end)
+
+      client = PolarExpress.client("pk_test_123")
+      path = "/v1/organizations/org_1/domains/"
+      {:ok, page} = OrganizationDomainsService.list_organization_domains(client, "org_1")
+      items = PolarExpress.ListObject.auto_paging_stream(page, client, path)
+
+      assert [%{id: "1"}, %{id: "2"}] = Enum.to_list(items)
+
+      for _ <- 1..2 do
+        assert_receive {:telemetry, :stop, _,
+                        %{path: ^path, route: "/v1/organizations/{id}/domains/"}}
+      end
+    end
+
     test "raw_request emits start and stop events" do
       PolarExpress.Test.stub(fn _req ->
-        {422, [{"x-request-id", "req_raw"}], ~s({"detail": "Nope"})}
+        {422, [{"rndr-id", "req_raw"}], ~s({"detail": "Nope"})}
       end)
 
       client = PolarExpress.client("pk_test_123")
@@ -929,7 +980,7 @@ defmodule PolarExpress.ClientTest do
     end
 
     test "stream_request reports the status without changing what fun receives" do
-      headers = [{"x-request-id", "req_stream"}]
+      headers = [{"rndr-id", "req_stream"}]
       PolarExpress.Test.stub(fn _req -> {503, headers, "unavailable"} end)
 
       client = PolarExpress.client("pk_test_123")

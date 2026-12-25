@@ -83,7 +83,10 @@ defmodule PolarExpress.Services.CustomerPortal.CustomersService do
       client,
       :delete,
       "/v1/customer-portal/customers/me/payment-methods/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/customers/me/payment-methods/{id}"
+      )
     )
   end
 

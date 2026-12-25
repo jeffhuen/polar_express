@@ -23,7 +23,11 @@ defmodule PolarExpress.Services.PaymentsService do
       client,
       :get,
       "/v1/payments/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Payment)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/payments/{id}",
+        resource: PolarExpress.Schemas.Payment
+      )
     )
   end
 

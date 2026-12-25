@@ -30,6 +30,7 @@ Targets Polar API `2027-01`, which Polar makes its Current version on 11 January
 ### Added
 
 - Add the `:api_version` option to `PolarExpress.client/2` and to every request, and document `PolarExpress.APIVersion.version/0`. The generator rejects a spec whose `info.version` is not `YYYY-MM`
+- Add `route` to the telemetry metadata. It is the path template, such as `/v1/orders/{id}`, so you can group metrics by endpoint without a separate entry for each ID. Pass the `:route` option when you call `PolarExpress.Client` directly with an ID in the path
 - Add 27 service functions:
   - `BenefitGrantsService`: `create_benefit_grant/3`, `revoke_benefit_grant/4`, and `update_benefit_grant/4`
   - `BenefitsService`: `get_benefit_by_external_id/4`
@@ -96,6 +97,11 @@ Targets Polar API `2027-01`, which Polar makes its Current version on 11 January
   - `to_meter_id` on `MeterResetMetadata`
   - `wallet` on `CardPaymentMetadata`
 - Add 71 schema modules: `AlreadyActiveSubscription`, `AmbiguousExternalBenefitID`, `AmbiguousExternalMeterID`, `AmbiguousExternalOrganizationID`, `AmbiguousExternalProductID`, `BenefitGrantAlreadyExists`, `BenefitGrantCreate`, `BenefitGrantCreateExternal`, `BenefitGrantUpdate`, `BenefitManuallyGrantedEvent`, `BenefitManuallyRevokedEvent`, `BenefitUnrevokedEvent`, `CatalogStatus`, `CheckoutConfirm`, `CheckoutConfirmSharedPaymentToken`, `CheckoutCreate`, `CheckoutPaymentError`, `CheckoutProductsExternalCreate`, `CustomerMeterCreditExternalIDConflict`, `CustomerMeterCreditNotReversible`, `CustomerMeterCreditsExternalIDCreate`, `CustomerMeterCreditsIDCreate`, `CustomerOrderCreate`, `CustomerOrderPay`, `CustomerOrderPayConfirmationToken`, `CustomerOrderPayPaymentMethod`, `CustomerOrderPaySharedPaymentToken`, `CustomerOrderPayWithoutCredentials`, `DisputeEvidenceField`, `DisputeEvidenceKind`, `DisputeEvidenceRequirement`, `DisputeEvidenceSource`, `HostedPortalUnavailable`, `LicenseKeyOrder`, `LicenseKeySubscription`, `ListResource_OrganizationDomain_`, `ListResource_PlatformWebhookEndpoint_`, `ManualRetryLimitExceeded`, `OrderCreateExternal`, `OrderCreateExternalCustomer`, `OrderCreateExternalProduct`, `OrderNotEligibleForRetry`, `OrganizationDetailsInput`, `OrganizationDomain`, `OrganizationDomainAlreadyExists`, `OrganizationDomainCreate`, `OrganizationDomainRequiredBySSO`, `OrganizationDomainVerificationFailed`, `OrganizationDomainVerifiedElsewhere`, `OrganizationEmbedHosts`, `OrganizationEmbedHostsAdd`, `OrganizationPaymentUnavailableReason`, `OrganizationSubscriptionSettingsInput`, `OrganizationSubscriptionSettingsOutput`, `PaymentAlreadyInProgress`, `PaymentRecoveryOrder`, `PlatformWebhookEndpoint`, `PlatformWebhookEndpointCreate`, `PlatformWebhookEndpointUpdate`, `PlatformWebhookEndpointWithSecret`, `SSORequiresVerifiedDomain`, `SharedPaymentTokenError`, `SubscriptionCreateExternal`, `SubscriptionPendingUpdateScope`, `UCP`, `UCPCardInstrument`, `UCPLinkInstrument`, `UCPPaymentHandler`, `UCPStripeBusinessProfile`, `UCPStripePaymentHandlerConfig`, `WebhookEndpointWithSecret`
+
+### Fixed
+
+- Read `request_id`, in `PolarExpress.Error` and in telemetry, from the `Rndr-Id` response header, or from `CF-Ray` when Cloudflare answered before Polar. It was `nil`, because Polar does not send the `x-request-id` header it was read from. If your test stubs set `x-request-id`, set `rndr-id` instead
+- Correct the metrics example in the telemetry guide, which created a separate metric for some customer IDs
 
 ## [0.3.1] - 2026-12-24
 

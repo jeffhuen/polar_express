@@ -49,7 +49,7 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :delete,
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/webhooks/endpoints/{id}")
     )
   end
 
@@ -69,7 +69,11 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :get,
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.WebhookEndpoint)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/webhooks/endpoints/{id}",
+        resource: PolarExpress.Schemas.WebhookEndpoint
+      )
     )
   end
 
@@ -131,7 +135,7 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :post,
       "/v1/webhooks/events/#{Client.encode_path_param(id)}/redeliver",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/webhooks/events/{id}/redeliver")
     )
   end
 
@@ -156,6 +160,7 @@ defmodule PolarExpress.Services.WebhooksService do
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}/secret",
       Keyword.merge(opts,
         params: params,
+        route: "/v1/webhooks/endpoints/{id}/secret",
         resource: PolarExpress.Schemas.WebhookEndpointWithSecret
       )
     )
@@ -177,7 +182,11 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :patch,
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.WebhookEndpoint)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/webhooks/endpoints/{id}",
+        resource: PolarExpress.Schemas.WebhookEndpoint
+      )
     )
   end
 end

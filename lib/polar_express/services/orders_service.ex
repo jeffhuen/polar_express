@@ -76,7 +76,11 @@ defmodule PolarExpress.Services.OrdersService do
       client,
       :post,
       "/v1/orders/#{Client.encode_path_param(id)}/finalize",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Order)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/orders/{id}/finalize",
+        resource: PolarExpress.Schemas.Order
+      )
     )
   end
 
@@ -96,7 +100,7 @@ defmodule PolarExpress.Services.OrdersService do
       client,
       :post,
       "/v1/orders/#{Client.encode_path_param(id)}/invoice",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/orders/{id}/invoice")
     )
   end
 
@@ -116,7 +120,11 @@ defmodule PolarExpress.Services.OrdersService do
       client,
       :get,
       "/v1/orders/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Order)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/orders/{id}",
+        resource: PolarExpress.Schemas.Order
+      )
     )
   end
 
@@ -136,7 +144,11 @@ defmodule PolarExpress.Services.OrdersService do
       client,
       :get,
       "/v1/orders/#{Client.encode_path_param(id)}/invoice",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrderInvoice)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/orders/{id}/invoice",
+        resource: PolarExpress.Schemas.OrderInvoice
+      )
     )
   end
 
@@ -156,7 +168,11 @@ defmodule PolarExpress.Services.OrdersService do
       client,
       :get,
       "/v1/orders/#{Client.encode_path_param(id)}/receipt",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrderReceipt)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/orders/{id}/receipt",
+        resource: PolarExpress.Schemas.OrderReceipt
+      )
     )
   end
 
@@ -196,7 +212,11 @@ defmodule PolarExpress.Services.OrdersService do
       client,
       :patch,
       "/v1/orders/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Order)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/orders/{id}",
+        resource: PolarExpress.Schemas.Order
+      )
     )
   end
 end

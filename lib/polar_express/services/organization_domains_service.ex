@@ -26,7 +26,11 @@ defmodule PolarExpress.Services.OrganizationDomainsService do
       client,
       :post,
       "/v1/organizations/#{Client.encode_path_param(id)}/domains/",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrganizationDomain)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/domains/",
+        resource: PolarExpress.Schemas.OrganizationDomain
+      )
     )
   end
 
@@ -49,7 +53,7 @@ defmodule PolarExpress.Services.OrganizationDomainsService do
       client,
       :delete,
       "/v1/organizations/#{Client.encode_path_param(id)}/domains/#{Client.encode_path_param(domain_id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/organizations/{id}/domains/{domain_id}")
     )
   end
 
@@ -69,7 +73,11 @@ defmodule PolarExpress.Services.OrganizationDomainsService do
       client,
       :get,
       "/v1/organizations/#{Client.encode_path_param(id)}/domains/",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrganizationDomain)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/domains/",
+        resource: PolarExpress.Schemas.OrganizationDomain
+      )
     )
   end
 
@@ -94,7 +102,11 @@ defmodule PolarExpress.Services.OrganizationDomainsService do
       client,
       :post,
       "/v1/organizations/#{Client.encode_path_param(id)}/domains/#{Client.encode_path_param(domain_id)}/verify",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrganizationDomain)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/domains/{domain_id}/verify",
+        resource: PolarExpress.Schemas.OrganizationDomain
+      )
     )
   end
 end

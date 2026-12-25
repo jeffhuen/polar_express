@@ -43,7 +43,11 @@ defmodule PolarExpress.Services.MetersService do
       client,
       :get,
       "/v1/meters/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Meter)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/{id}",
+        resource: PolarExpress.Schemas.Meter
+      )
     )
   end
 
@@ -63,7 +67,11 @@ defmodule PolarExpress.Services.MetersService do
       client,
       :get,
       "/v1/meters/external/#{Client.encode_path_param(external_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Meter)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/external/{external_id}",
+        resource: PolarExpress.Schemas.Meter
+      )
     )
   end
 
@@ -83,7 +91,11 @@ defmodule PolarExpress.Services.MetersService do
       client,
       :get,
       "/v1/meters/#{Client.encode_path_param(id)}/quantities",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.MeterQuantities)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/{id}/quantities",
+        resource: PolarExpress.Schemas.MeterQuantities
+      )
     )
   end
 
@@ -123,7 +135,11 @@ defmodule PolarExpress.Services.MetersService do
       client,
       :patch,
       "/v1/meters/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Meter)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/{id}",
+        resource: PolarExpress.Schemas.Meter
+      )
     )
   end
 end

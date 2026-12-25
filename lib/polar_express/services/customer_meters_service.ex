@@ -47,7 +47,11 @@ defmodule PolarExpress.Services.CustomerMetersService do
       client,
       :get,
       "/v1/customer-meters/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerMeter)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-meters/{id}",
+        resource: PolarExpress.Schemas.CustomerMeter
+      )
     )
   end
 
@@ -91,7 +95,11 @@ defmodule PolarExpress.Services.CustomerMetersService do
       client,
       :post,
       "/v1/customer-meters/credits/#{Client.encode_path_param(id)}/reverse",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.MeterCreditEvent)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-meters/credits/{id}/reverse",
+        resource: PolarExpress.Schemas.MeterCreditEvent
+      )
     )
   end
 end

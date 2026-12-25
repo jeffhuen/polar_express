@@ -71,7 +71,7 @@ defmodule PolarExpress.Services.CustomerPortal.MembersService do
       client,
       :delete,
       "/v1/customer-portal/members/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/customer-portal/members/{id}")
     )
   end
 
@@ -95,7 +95,11 @@ defmodule PolarExpress.Services.CustomerPortal.MembersService do
       client,
       :patch,
       "/v1/customer-portal/members/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerPortalMember)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/members/{id}",
+        resource: PolarExpress.Schemas.CustomerPortalMember
+      )
     )
   end
 end

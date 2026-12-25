@@ -52,7 +52,11 @@ defmodule PolarExpress.Services.SubscriptionsService do
       client,
       :get,
       "/v1/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Subscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/subscriptions/{id}",
+        resource: PolarExpress.Schemas.Subscription
+      )
     )
   end
 
@@ -92,7 +96,11 @@ defmodule PolarExpress.Services.SubscriptionsService do
       client,
       :delete,
       "/v1/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Subscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/subscriptions/{id}",
+        resource: PolarExpress.Schemas.Subscription
+      )
     )
   end
 
@@ -112,7 +120,11 @@ defmodule PolarExpress.Services.SubscriptionsService do
       client,
       :patch,
       "/v1/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Subscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/subscriptions/{id}",
+        resource: PolarExpress.Schemas.Subscription
+      )
     )
   end
 end

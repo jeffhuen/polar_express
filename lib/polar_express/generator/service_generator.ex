@@ -214,7 +214,8 @@ defmodule PolarExpress.Generator.ServiceGenerator do
     request_opts =
       ["params: params"] ++
         if(op.encoding, do: ["encoding: #{inspect(op.encoding)}"], else: []) ++
-        if(op.auth, do: [], else: ["auth: false"])
+        if(op.auth, do: [], else: ["auth: false"]) ++
+        if(Enum.empty?(op.path_params), do: [], else: ["route: #{inspect(op.path)}"])
 
     if raw_response? do
       """

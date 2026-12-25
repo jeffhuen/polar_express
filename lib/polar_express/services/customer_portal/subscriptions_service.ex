@@ -21,7 +21,11 @@ defmodule PolarExpress.Services.CustomerPortal.SubscriptionsService do
       client,
       :delete,
       "/v1/customer-portal/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerSubscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/subscriptions/{id}",
+        resource: PolarExpress.Schemas.CustomerSubscription
+      )
     )
   end
 
@@ -41,7 +45,11 @@ defmodule PolarExpress.Services.CustomerPortal.SubscriptionsService do
       client,
       :get,
       "/v1/customer-portal/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerSubscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/subscriptions/{id}",
+        resource: PolarExpress.Schemas.CustomerSubscription
+      )
     )
   end
 
@@ -79,7 +87,11 @@ defmodule PolarExpress.Services.CustomerPortal.SubscriptionsService do
       client,
       :patch,
       "/v1/customer-portal/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerSubscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/subscriptions/{id}",
+        resource: PolarExpress.Schemas.CustomerSubscription
+      )
     )
   end
 end

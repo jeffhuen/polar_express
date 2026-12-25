@@ -39,7 +39,7 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :post,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/invoice",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/customer-portal/orders/{id}/invoice")
     )
   end
 
@@ -61,6 +61,7 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}",
       Keyword.merge(opts,
         params: params,
+        route: "/v1/customer-portal/orders/{id}",
         resource:
           {:union, :variants,
            [PolarExpress.Schemas.CustomerOrder, PolarExpress.Schemas.PaymentRecoveryOrder]}
@@ -82,7 +83,11 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :get,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/invoice",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrderInvoice)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}/invoice",
+        resource: PolarExpress.Schemas.CustomerOrderInvoice
+      )
     )
   end
 
@@ -101,7 +106,11 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :get,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/receipt",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrderReceipt)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}/receipt",
+        resource: PolarExpress.Schemas.CustomerOrderReceipt
+      )
     )
   end
 
@@ -144,6 +153,7 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/pay",
       Keyword.merge(opts,
         params: params,
+        route: "/v1/customer-portal/orders/{id}/pay",
         resource:
           {:union, :variants,
            [PolarExpress.Schemas.CustomerOrder, PolarExpress.Schemas.PaymentRecoveryOrder]}
@@ -165,7 +175,11 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :patch,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrder)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}",
+        resource: PolarExpress.Schemas.CustomerOrder
+      )
     )
   end
 end

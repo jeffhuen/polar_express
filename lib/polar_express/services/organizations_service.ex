@@ -26,7 +26,11 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :post,
       "/v1/organizations/#{Client.encode_path_param(id)}/embed-hosts",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrganizationEmbedHosts)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/embed-hosts",
+        resource: PolarExpress.Schemas.OrganizationEmbedHosts
+      )
     )
   end
 
@@ -66,7 +70,11 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :get,
       "/v1/organizations/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Organization)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}",
+        resource: PolarExpress.Schemas.Organization
+      )
     )
   end
 
@@ -86,7 +94,11 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :get,
       "/v1/organizations/external/#{Client.encode_path_param(external_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Organization)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/external/{external_id}",
+        resource: PolarExpress.Schemas.Organization
+      )
     )
   end
 
@@ -107,7 +119,11 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :get,
       "/v1/organizations/#{Client.encode_path_param(id)}/embed-hosts",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrganizationEmbedHosts)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/embed-hosts",
+        resource: PolarExpress.Schemas.OrganizationEmbedHosts
+      )
     )
   end
 
@@ -150,7 +166,11 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :delete,
       "/v1/organizations/#{Client.encode_path_param(id)}/embed-hosts",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.OrganizationEmbedHosts)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}/embed-hosts",
+        resource: PolarExpress.Schemas.OrganizationEmbedHosts
+      )
     )
   end
 
@@ -170,7 +190,11 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :patch,
       "/v1/organizations/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Organization)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/{id}",
+        resource: PolarExpress.Schemas.Organization
+      )
     )
   end
 
@@ -190,7 +214,11 @@ defmodule PolarExpress.Services.OrganizationsService do
       client,
       :patch,
       "/v1/organizations/external/#{Client.encode_path_param(external_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Organization)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/organizations/external/{external_id}",
+        resource: PolarExpress.Schemas.Organization
+      )
     )
   end
 end

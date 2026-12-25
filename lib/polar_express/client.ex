@@ -64,6 +64,9 @@ defmodule PolarExpress.Client do
     * `:api_key` - Overrides the client's API key for this request
     * `:api_version` - Overrides the client's Polar API version for this request,
       sent as the `Polar-Version` header
+    * `:route` - Path template for telemetry, such as `"/v1/orders/{id}"`
+      (default: the path). The generated services set it; pass it when you call
+      this function with an ID in the path
 
   ## Retries
 
@@ -81,7 +84,7 @@ defmodule PolarExpress.Client do
   @spec request(t(), atom(), String.t(), keyword()) ::
           {:ok, response_data()} | {:error, Error.t()}
   def request(%__MODULE__{} = client, method, path, opts \\ []) do
-    span(client, method, path, fn ->
+    span(client, method, path, opts, fn ->
       opts = normalize_opts(opts)
       request = build_request(client, method, path, opts)
       cast_opts = Keyword.take(opts, [:resource])
@@ -103,7 +106,7 @@ defmodule PolarExpress.Client do
   @spec raw_request(t(), atom(), String.t(), keyword()) ::
           {:ok, raw_response()} | {:error, Error.t()}
   def raw_request(%__MODULE__{} = client, method, path, opts \\ []) do
-    span(client, method, path, fn ->
+    span(client, method, path, opts, fn ->
       request = build_request(client, method, path, normalize_opts(opts))
 
       case do_request(client, request) do
@@ -163,7 +166,7 @@ defmodule PolarExpress.Client do
       chunk, {status, headers, acc} -> {status, headers, fun.(chunk, acc)}
     end
 
-    span(client, method, path, fn ->
+    span(client, method, path, opts, fn ->
       request = build_request(client, method, path, normalize_opts(opts))
 
       case do_stream(client, request, tracking_fun, {nil, [], acc}) do
@@ -280,8 +283,9 @@ defmodule PolarExpress.Client do
 
   # -- HTTP Execution ---------------------------------------------------------
 
-  defp span(client, method, path, fun) do
-    metadata = %{method: method, path: path, server: client.server}
+  defp span(client, method, path, opts, fun) do
+    route = Keyword.get(opts, :route, path)
+    metadata = %{method: method, path: path, route: route, server: client.server}
 
     :telemetry.span([:polar_express, :request], metadata, fn ->
       {result, response_meta} = fun.()
@@ -336,13 +340,11 @@ defmodule PolarExpress.Client do
   end
 
   defp response_meta(http_status, resp_headers, num_retries) do
-    request_id =
-      case List.keyfind(resp_headers, "x-request-id", 0) do
-        {_, id} -> id
-        nil -> nil
-      end
-
-    %{http_status: http_status, num_retries: num_retries, request_id: request_id}
+    %{
+      http_status: http_status,
+      num_retries: num_retries,
+      request_id: Error.request_id(resp_headers)
+    }
   end
 
   defp decode_success(status, resp_headers, resp_body, cast_opts) do

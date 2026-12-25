@@ -76,6 +76,7 @@ defmodule PolarExpress.Services.CustomerPortal.LicenseKeysService do
       "/v1/customer-portal/license-keys/#{Client.encode_path_param(id)}",
       Keyword.merge(opts,
         params: params,
+        route: "/v1/customer-portal/license-keys/{id}",
         resource: PolarExpress.Schemas.LicenseKeyWithActivations
       )
     )
@@ -119,7 +120,11 @@ defmodule PolarExpress.Services.CustomerPortal.LicenseKeysService do
       client,
       :post,
       "/v1/customer-portal/license-keys/#{Client.encode_path_param(id)}/rotate",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.RotatedLicenseKey)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/license-keys/{id}/rotate",
+        resource: PolarExpress.Schemas.RotatedLicenseKey
+      )
     )
   end
 

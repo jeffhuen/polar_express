@@ -63,7 +63,11 @@ defmodule PolarExpress.Services.CustomerSeatsService do
       client,
       :get,
       "/v1/customer-seats/claim/#{Client.encode_path_param(invitation_token)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.SeatClaimInfo)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-seats/claim/{invitation_token}",
+        resource: PolarExpress.Schemas.SeatClaimInfo
+      )
     )
   end
 
@@ -103,7 +107,11 @@ defmodule PolarExpress.Services.CustomerSeatsService do
       client,
       :post,
       "/v1/customer-seats/#{Client.encode_path_param(seat_id)}/resend",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerSeat)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-seats/{seat_id}/resend",
+        resource: PolarExpress.Schemas.CustomerSeat
+      )
     )
   end
 
@@ -123,7 +131,11 @@ defmodule PolarExpress.Services.CustomerSeatsService do
       client,
       :delete,
       "/v1/customer-seats/#{Client.encode_path_param(seat_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerSeat)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-seats/{seat_id}",
+        resource: PolarExpress.Schemas.CustomerSeat
+      )
     )
   end
 end
