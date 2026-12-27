@@ -23,7 +23,11 @@ defmodule PolarExpress.Services.FilesService do
       client,
       :post,
       "/v1/files/#{Client.encode_path_param(id)}/uploaded",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.FileRead)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/files/{id}/uploaded",
+        resource: PolarExpress.Schemas.FileRead
+      )
     )
   end
 
@@ -63,7 +67,7 @@ defmodule PolarExpress.Services.FilesService do
       client,
       :delete,
       "/v1/files/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/files/{id}")
     )
   end
 
@@ -103,7 +107,11 @@ defmodule PolarExpress.Services.FilesService do
       client,
       :patch,
       "/v1/files/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.FileRead)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/files/{id}",
+        resource: PolarExpress.Schemas.FileRead
+      )
     )
   end
 end

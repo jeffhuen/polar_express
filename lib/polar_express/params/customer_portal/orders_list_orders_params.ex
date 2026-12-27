@@ -9,6 +9,7 @@ defmodule PolarExpress.Params.CustomerPortal.OrdersListOrdersParams do
   * `product_id` - Filter by product ID.
   * `query` - Search by product or organization name.
   * `sorting` - Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
+  * `status` - Filter by order status.
   * `subscription_id` - Filter by subscription ID.
   """
   @type t :: %__MODULE__{
@@ -18,6 +19,7 @@ defmodule PolarExpress.Params.CustomerPortal.OrdersListOrdersParams do
           product_id: String.t() | [String.t()] | nil,
           query: String.t() | nil,
           sorting: String.t() | [String.t()] | nil,
+          status: String.t() | [String.t()] | nil,
           subscription_id: String.t() | [String.t()] | nil
         }
 
@@ -28,6 +30,7 @@ defmodule PolarExpress.Params.CustomerPortal.OrdersListOrdersParams do
     :product_id,
     :query,
     :sorting,
+    :status,
     :subscription_id
   ]
 end

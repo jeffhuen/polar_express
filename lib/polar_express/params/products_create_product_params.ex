@@ -9,6 +9,7 @@ defmodule PolarExpress.Params.ProductsCreateProductParams do
   @typedoc """
   * `attached_custom_fields` - List of custom fields to attach.
   * `description` - The description of the product.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. It must start with a letter or digit and contain only letters, digits, `_`, `-`, `.` and `:`.
   * `medias` - List of file IDs. Each one must be on the same organization as the product, of type `product_media` and correctly uploaded.
   * `metadata` - Key-value object allowing you to store additional information.
 
@@ -30,11 +31,13 @@ defmodule PolarExpress.Params.ProductsCreateProductParams do
   * `recurring_interval_count`
   * `trial_interval` - The interval unit for the trial period.
   * `trial_interval_count` - The number of interval units for the trial period.
+  * `trial_payment_setup_required` - Whether customers must provide a payment method to start a trial. If `false`, customers can start a trial without entering payment details.
   * `visibility` - The visibility of the product.
   """
   @type t :: %__MODULE__{
           attached_custom_fields: [map()] | nil,
           description: String.t() | nil,
+          external_id: String.t() | nil,
           medias: [String.t()] | nil,
           metadata: map() | nil,
           meter_interval: String.t() | nil,
@@ -46,12 +49,14 @@ defmodule PolarExpress.Params.ProductsCreateProductParams do
           recurring_interval_count: integer() | nil,
           trial_interval: String.t() | nil,
           trial_interval_count: integer() | nil,
+          trial_payment_setup_required: boolean() | nil,
           visibility: String.t() | nil
         }
 
   defstruct [
     :attached_custom_fields,
     :description,
+    :external_id,
     :medias,
     :metadata,
     :meter_interval,
@@ -63,6 +68,7 @@ defmodule PolarExpress.Params.ProductsCreateProductParams do
     :recurring_interval_count,
     :trial_interval,
     :trial_interval_count,
+    :trial_payment_setup_required,
     :visibility
   ]
 end

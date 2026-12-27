@@ -61,7 +61,7 @@ defmodule PolarExpress.Services.Oauth2Service do
       client,
       :delete,
       "/v1/oauth2/register/#{Client.encode_path_param(client_id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/oauth2/register/{client_id}")
     )
   end
 
@@ -79,7 +79,7 @@ defmodule PolarExpress.Services.Oauth2Service do
       client,
       :get,
       "/v1/oauth2/register/#{Client.encode_path_param(client_id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/oauth2/register/{client_id}")
     )
   end
 
@@ -185,7 +185,7 @@ defmodule PolarExpress.Services.Oauth2Service do
       client,
       :put,
       "/v1/oauth2/register/#{Client.encode_path_param(client_id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/oauth2/register/{client_id}")
     )
   end
 end

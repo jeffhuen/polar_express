@@ -23,7 +23,11 @@ defmodule PolarExpress.Services.CustomerPortal.MetersService do
       client,
       :get,
       "/v1/customer-portal/meters/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerCustomerMeter)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/meters/{id}",
+        resource: PolarExpress.Schemas.CustomerCustomerMeter
+      )
     )
   end
 

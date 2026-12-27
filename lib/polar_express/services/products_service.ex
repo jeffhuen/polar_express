@@ -46,7 +46,7 @@ defmodule PolarExpress.Services.ProductsService do
       client,
       :delete,
       "/v1/products/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/products/{id}")
     )
   end
 
@@ -66,7 +66,35 @@ defmodule PolarExpress.Services.ProductsService do
       client,
       :get,
       "/v1/products/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Product)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/products/{id}",
+        resource: PolarExpress.Schemas.Product
+      )
+    )
+  end
+
+  @doc """
+  Get Product by External ID
+
+  Get a product by external ID.
+
+  **Scopes**: `products:read` `products:write`
+
+  See `PolarExpress.Params.ProductsGetProductByExternalIdParams` for parameter details.
+  """
+  @spec get_product_by_external_id(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.Product.t()} | {:error, PolarExpress.Error.t()}
+  def get_product_by_external_id(client, external_id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :get,
+      "/v1/products/external/#{Client.encode_path_param(external_id)}",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/products/external/{external_id}",
+        resource: PolarExpress.Schemas.Product
+      )
     )
   end
 
@@ -106,7 +134,11 @@ defmodule PolarExpress.Services.ProductsService do
       client,
       :patch,
       "/v1/products/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Product)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/products/{id}",
+        resource: PolarExpress.Schemas.Product
+      )
     )
   end
 
@@ -126,7 +158,11 @@ defmodule PolarExpress.Services.ProductsService do
       client,
       :post,
       "/v1/products/#{Client.encode_path_param(id)}/benefits",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Product)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/products/{id}/benefits",
+        resource: PolarExpress.Schemas.Product
+      )
     )
   end
 end

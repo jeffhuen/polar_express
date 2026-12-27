@@ -3,6 +3,8 @@ defmodule PolarExpress.Params.CustomFieldsListCustomFieldsParams do
   @moduledoc "Parameters for custom fields list custom fields."
 
   @typedoc """
+  * `catalog_id` - Filter by catalog ID.
+  * `catalog_status` - Filter by catalog status.
   * `limit` - Size of a page, defaults to 10. Maximum is 100.
   * `organization_id` - Filter by organization ID.
   * `page` - Page number, defaults to 1.
@@ -11,6 +13,8 @@ defmodule PolarExpress.Params.CustomFieldsListCustomFieldsParams do
   * `type` - Filter by custom field type.
   """
   @type t :: %__MODULE__{
+          catalog_id: String.t() | [String.t()] | nil,
+          catalog_status: String.t() | [String.t()] | nil,
           limit: integer() | nil,
           organization_id: String.t() | [String.t()] | nil,
           page: integer() | nil,
@@ -19,5 +23,14 @@ defmodule PolarExpress.Params.CustomFieldsListCustomFieldsParams do
           type: String.t() | [String.t()] | nil
         }
 
-  defstruct [:limit, :organization_id, :page, :query, :sorting, :type]
+  defstruct [
+    :catalog_id,
+    :catalog_status,
+    :limit,
+    :organization_id,
+    :page,
+    :query,
+    :sorting,
+    :type
+  ]
 end

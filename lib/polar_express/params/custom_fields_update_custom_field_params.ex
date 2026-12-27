@@ -18,9 +18,9 @@ defmodule PolarExpress.Params.CustomFieldsUpdateCustomFieldParams do
     * A boolean
 
     You can store up to **50 key-value pairs**.
-  * `name`
+  * `name` - Name of the custom field.
   * `properties`
-  * `slug`
+  * `slug` - Identifier of the custom field. It'll be used as key when storing the value. Must be unique across the organization.It can only contain ASCII letters, numbers and hyphens.
   * `type` - Possible values: `text`, `number`, `date`, `checkbox`, `select`.
   """
   @type t :: %__MODULE__{

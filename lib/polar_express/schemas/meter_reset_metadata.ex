@@ -6,10 +6,11 @@ defmodule PolarExpress.Schemas.MeterResetMetadata do
 
   @typedoc """
   * `meter_id`
+  * `to_meter_id`
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:meter_id]
+  defstruct [:meter_id, :to_meter_id]
 
   @schema_name "MeterResetMetadata"
   def schema_name, do: @schema_name

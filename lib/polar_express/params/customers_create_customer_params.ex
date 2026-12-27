@@ -8,6 +8,7 @@ defmodule PolarExpress.Params.CustomersCreateCustomerParams do
 
   @typedoc """
   * `billing_address`
+  * `billing_name`
   * `email` - Format: email.
   * `external_id` - The ID of the customer in your system. This must be unique within the organization. Once set, it can't be updated.
   * `locale`
@@ -30,6 +31,7 @@ defmodule PolarExpress.Params.CustomersCreateCustomerParams do
   """
   @type t :: %__MODULE__{
           billing_address: map() | nil,
+          billing_name: String.t() | nil,
           email: String.t() | nil,
           external_id: String.t() | nil,
           locale: String.t() | nil,
@@ -43,6 +45,7 @@ defmodule PolarExpress.Params.CustomersCreateCustomerParams do
 
   defstruct [
     :billing_address,
+    :billing_name,
     :email,
     :external_id,
     :locale,

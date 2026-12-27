@@ -23,7 +23,11 @@ defmodule PolarExpress.Services.CustomerPortal.BenefitGrantsService do
       client,
       :get,
       "/v1/customer-portal/benefit-grants/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerBenefitGrant)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/benefit-grants/{id}",
+        resource: PolarExpress.Schemas.CustomerBenefitGrant
+      )
     )
   end
 
@@ -63,7 +67,11 @@ defmodule PolarExpress.Services.CustomerPortal.BenefitGrantsService do
       client,
       :patch,
       "/v1/customer-portal/benefit-grants/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerBenefitGrant)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/benefit-grants/{id}",
+        resource: PolarExpress.Schemas.CustomerBenefitGrant
+      )
     )
   end
 end

@@ -6,6 +6,7 @@ defmodule PolarExpress.Schemas.CustomerIndividualCreate do
 
   @typedoc """
   * `billing_address` - Nullable.
+  * `billing_name` - Nullable.
   * `email` - The email address of the customer. This must be unique within the organization. Format: email.
   * `external_id` - The ID of the customer in your system. This must be unique within the organization. Once set, it can't be updated. Nullable.
   * `locale` - Nullable.
@@ -30,6 +31,7 @@ defmodule PolarExpress.Schemas.CustomerIndividualCreate do
 
   defstruct [
     :billing_address,
+    :billing_name,
     :email,
     :external_id,
     :locale,

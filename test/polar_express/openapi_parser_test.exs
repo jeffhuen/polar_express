@@ -40,14 +40,14 @@ defmodule PolarExpress.Generator.OpenAPIParserTest do
                {:discriminated, "kind", %{"a" => "Narrow", "b" => "Other"}}
     end
 
-    test "without a discriminator, picks a variant only if it covers the others", %{
+    test "without a discriminator, picks a variant that covers the others or keeps all", %{
       schemas: schemas
     } do
       covering = %{"anyOf" => [ref("Narrow"), ref("Wide")]}
       disjoint = %{"anyOf" => [ref("Wide"), ref("Other")]}
 
       assert OpenAPI.response_shape(response(covering), schemas) == {:schema, "Wide"}
-      assert OpenAPI.response_shape(response(disjoint), schemas) == nil
+      assert OpenAPI.response_shape(response(disjoint), schemas) == {:variants, ["Wide", "Other"]}
     end
 
     test "treats two list wrappers of the same item as one list" do

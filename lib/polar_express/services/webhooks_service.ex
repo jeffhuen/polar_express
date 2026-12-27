@@ -12,18 +12,24 @@ defmodule PolarExpress.Services.WebhooksService do
 
   Create a webhook endpoint.
 
+  Save the signing secret now. You can only retrieve it when creating the endpoint or rotating the secret.
+
   **Scopes**: `webhooks:write`
 
   See `PolarExpress.Params.WebhooksCreateWebhookEndpointParams` for parameter details.
   """
   @spec create_webhook_endpoint(Client.t(), map(), keyword()) ::
-          {:ok, PolarExpress.Schemas.WebhookEndpoint.t()} | {:error, PolarExpress.Error.t()}
+          {:ok, PolarExpress.Schemas.WebhookEndpointWithSecret.t()}
+          | {:error, PolarExpress.Error.t()}
   def create_webhook_endpoint(client, params \\ %{}, opts \\ []) do
     Client.request(
       client,
       :post,
       "/v1/webhooks/endpoints",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.WebhookEndpoint)
+      Keyword.merge(opts,
+        params: params,
+        resource: PolarExpress.Schemas.WebhookEndpointWithSecret
+      )
     )
   end
 
@@ -43,7 +49,7 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :delete,
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/webhooks/endpoints/{id}")
     )
   end
 
@@ -63,7 +69,11 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :get,
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.WebhookEndpoint)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/webhooks/endpoints/{id}",
+        resource: PolarExpress.Schemas.WebhookEndpoint
+      )
     )
   end
 
@@ -125,7 +135,7 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :post,
       "/v1/webhooks/events/#{Client.encode_path_param(id)}/redeliver",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/webhooks/events/{id}/redeliver")
     )
   end
 
@@ -134,18 +144,25 @@ defmodule PolarExpress.Services.WebhooksService do
 
   Regenerate a webhook endpoint secret.
 
+  Save the new signing secret now. You cannot retrieve it again.
+
   **Scopes**: `webhooks:write`
 
   See `PolarExpress.Params.WebhooksResetWebhookEndpointSecretParams` for parameter details.
   """
   @spec reset_webhook_endpoint_secret(Client.t(), String.t(), map(), keyword()) ::
-          {:ok, PolarExpress.Schemas.WebhookEndpoint.t()} | {:error, PolarExpress.Error.t()}
+          {:ok, PolarExpress.Schemas.WebhookEndpointWithSecret.t()}
+          | {:error, PolarExpress.Error.t()}
   def reset_webhook_endpoint_secret(client, id, params \\ %{}, opts \\ []) do
     Client.request(
       client,
       :patch,
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}/secret",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.WebhookEndpoint)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/webhooks/endpoints/{id}/secret",
+        resource: PolarExpress.Schemas.WebhookEndpointWithSecret
+      )
     )
   end
 
@@ -165,7 +182,11 @@ defmodule PolarExpress.Services.WebhooksService do
       client,
       :patch,
       "/v1/webhooks/endpoints/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.WebhookEndpoint)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/webhooks/endpoints/{id}",
+        resource: PolarExpress.Schemas.WebhookEndpoint
+      )
     )
   end
 end

@@ -43,7 +43,35 @@ defmodule PolarExpress.Services.MetersService do
       client,
       :get,
       "/v1/meters/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Meter)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/{id}",
+        resource: PolarExpress.Schemas.Meter
+      )
+    )
+  end
+
+  @doc """
+  Get Meter by External ID
+
+  Get a meter by external ID.
+
+  **Scopes**: `meters:read` `meters:write`
+
+  See `PolarExpress.Params.MetersGetMeterByExternalIdParams` for parameter details.
+  """
+  @spec get_meter_by_external_id(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.Meter.t()} | {:error, PolarExpress.Error.t()}
+  def get_meter_by_external_id(client, external_id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :get,
+      "/v1/meters/external/#{Client.encode_path_param(external_id)}",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/external/{external_id}",
+        resource: PolarExpress.Schemas.Meter
+      )
     )
   end
 
@@ -63,7 +91,11 @@ defmodule PolarExpress.Services.MetersService do
       client,
       :get,
       "/v1/meters/#{Client.encode_path_param(id)}/quantities",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.MeterQuantities)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/{id}/quantities",
+        resource: PolarExpress.Schemas.MeterQuantities
+      )
     )
   end
 
@@ -103,7 +135,11 @@ defmodule PolarExpress.Services.MetersService do
       client,
       :patch,
       "/v1/meters/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Meter)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/meters/{id}",
+        resource: PolarExpress.Schemas.Meter
+      )
     )
   end
 end

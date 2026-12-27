@@ -16,6 +16,7 @@ defmodule PolarExpress.Schemas.Dispute do
   * `currency` - Currency code of the dispute.
   * `customer` - The customer who was charged for the disputed payment.
   * `evidence_due_by` - Deadline to submit evidence in response to the dispute. `None` when no response is required. Nullable.
+  * `evidence_requirements` - The evidence to provide when countering the dispute, based on its `reason`.
   * `id` - The ID of the object. Format: uuid4.
   * `modified_at` - Last modification timestamp of the object. Nullable.
   * `order_id` - The ID of the order associated with the dispute. Format: uuid4.
@@ -36,6 +37,7 @@ defmodule PolarExpress.Schemas.Dispute do
     :currency,
     :customer,
     :evidence_due_by,
+    :evidence_requirements,
     :id,
     :modified_at,
     :order_id,
@@ -53,6 +55,7 @@ defmodule PolarExpress.Schemas.Dispute do
   def __inner_types__ do
     %{
       "customer" => PolarExpress.Schemas.DisputeCustomer,
+      "evidence_requirements" => PolarExpress.Schemas.DisputeEvidenceRequirement,
       "status" => PolarExpress.Schemas.DisputeStatus
     }
   end

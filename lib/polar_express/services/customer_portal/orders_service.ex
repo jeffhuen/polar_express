@@ -8,6 +8,24 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
   alias PolarExpress.Client
 
   @doc """
+  Create Order
+
+  Prepare a draft order for the first paid period of an ended trial.
+
+  See `PolarExpress.Params.CustomerPortal.OrdersCreateOrderParams` for parameter details.
+  """
+  @spec create_order(Client.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.CustomerOrder.t()} | {:error, PolarExpress.Error.t()}
+  def create_order(client, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :post,
+      "/v1/customer-portal/orders/",
+      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrder)
+    )
+  end
+
+  @doc """
   Generate Order Invoice
 
   Trigger generation of an order's invoice.
@@ -21,25 +39,33 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :post,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/invoice",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/customer-portal/orders/{id}/invoice")
     )
   end
 
   @doc """
   Get Order
 
-  Get an order by ID for the authenticated customer.
+  Get an order. Payment recovery tokens return only the amount, currency and payment status.
 
   See `PolarExpress.Params.CustomerPortal.OrdersGetOrderParams` for parameter details.
   """
   @spec get_order(Client.t(), String.t(), map(), keyword()) ::
-          {:ok, PolarExpress.Schemas.CustomerOrder.t()} | {:error, PolarExpress.Error.t()}
+          {:ok,
+           PolarExpress.Schemas.CustomerOrder.t() | PolarExpress.Schemas.PaymentRecoveryOrder.t()}
+          | {:error, PolarExpress.Error.t()}
   def get_order(client, id, params \\ %{}, opts \\ []) do
     Client.request(
       client,
       :get,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrder)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}",
+        resource:
+          {:union, :variants,
+           [PolarExpress.Schemas.CustomerOrder, PolarExpress.Schemas.PaymentRecoveryOrder]}
+      )
     )
   end
 
@@ -57,7 +83,11 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :get,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/invoice",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrderInvoice)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}/invoice",
+        resource: PolarExpress.Schemas.CustomerOrderInvoice
+      )
     )
   end
 
@@ -76,7 +106,11 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :get,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/receipt",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrderReceipt)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}/receipt",
+        resource: PolarExpress.Schemas.CustomerOrderReceipt
+      )
     )
   end
 
@@ -99,6 +133,35 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
   end
 
   @doc """
+  Pay Order
+
+  Submit payment for asynchronous settlement.
+
+  A payment recovery token accepts only a replacement shared_payment_token_id
+  and returns the same limited fields as the recovery order lookup.
+
+  See `PolarExpress.Params.CustomerPortal.OrdersPayOrderParams` for parameter details.
+  """
+  @spec pay_order(Client.t(), String.t(), map(), keyword()) ::
+          {:ok,
+           PolarExpress.Schemas.CustomerOrder.t() | PolarExpress.Schemas.PaymentRecoveryOrder.t()}
+          | {:error, PolarExpress.Error.t()}
+  def pay_order(client, id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :patch,
+      "/v1/customer-portal/orders/#{Client.encode_path_param(id)}/pay",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}/pay",
+        resource:
+          {:union, :variants,
+           [PolarExpress.Schemas.CustomerOrder, PolarExpress.Schemas.PaymentRecoveryOrder]}
+      )
+    )
+  end
+
+  @doc """
   Update Order
 
   Update an order for the authenticated customer.
@@ -112,7 +175,11 @@ defmodule PolarExpress.Services.CustomerPortal.OrdersService do
       client,
       :patch,
       "/v1/customer-portal/orders/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerOrder)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/orders/{id}",
+        resource: PolarExpress.Schemas.CustomerOrder
+      )
     )
   end
 end

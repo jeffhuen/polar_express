@@ -9,11 +9,15 @@ defmodule PolarExpress.Params.OrdersUpdateOrderParams do
   @typedoc """
   * `billing_address` - The address of the customer that should appear on the invoice. Address fields used for tax calculation can only be updated on draft orders.
   * `billing_name` - The name of the customer that should appear on the invoice.
+  * `discount_code` - Discount code to apply to the draft order. Set to null to remove it.
+  * `tax_id` - Tax ID for the billing address on a draft order. Set to null to remove it.
   """
   @type t :: %__MODULE__{
           billing_address: map() | nil,
-          billing_name: String.t() | nil
+          billing_name: String.t() | nil,
+          discount_code: String.t() | nil,
+          tax_id: String.t() | nil
         }
 
-  defstruct [:billing_address, :billing_name]
+  defstruct [:billing_address, :billing_name, :discount_code, :tax_id]
 end

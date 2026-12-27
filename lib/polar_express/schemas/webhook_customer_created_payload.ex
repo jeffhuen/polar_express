@@ -16,12 +16,23 @@ defmodule PolarExpress.Schemas.WebhookCustomerCreatedPayload do
   @typedoc """
   * `api_version`
   * `data`
+  * `event_id` - The ID of the event. Use it to discard duplicate deliveries. Format: uuid.
+  * `external_organization_id` - The external ID the platform set when it created the organization. It cannot be changed. If the platform omitted it, this field is null. Nullable.
+  * `organization_id` - The ID of the organization that triggered the event. Format: uuid.
   * `timestamp` - Format: date-time.
   * `type`
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:api_version, :data, :timestamp, :type]
+  defstruct [
+    :api_version,
+    :data,
+    :event_id,
+    :external_organization_id,
+    :organization_id,
+    :timestamp,
+    :type
+  ]
 
   @schema_name "WebhookCustomerCreatedPayload"
   def schema_name, do: @schema_name

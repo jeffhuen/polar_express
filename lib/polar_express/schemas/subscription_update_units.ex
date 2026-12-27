@@ -5,7 +5,7 @@ defmodule PolarExpress.Schemas.SubscriptionUpdateUnits do
   """
 
   @typedoc """
-  * `proration_behavior` - Determine how to handle the proration billing. If not provided, will use the default organization setting. Nullable.
+  * `proration_behavior` - Determine how to handle the proration billing. If not provided, will use the default organization setting.
   * `units` - Update the number of units for this subscription.
   """
   @type t :: %__MODULE__{}
@@ -17,7 +17,8 @@ defmodule PolarExpress.Schemas.SubscriptionUpdateUnits do
 
   def __inner_types__ do
     %{
-      "proration_behavior" => PolarExpress.Schemas.SubscriptionProrationBehavior
+      "proration_behavior" =>
+        {:union, :variants, [PolarExpress.Schemas.SubscriptionProrationBehavior]}
     }
   end
 end

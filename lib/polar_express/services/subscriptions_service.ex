@@ -12,8 +12,12 @@ defmodule PolarExpress.Services.SubscriptionsService do
 
   Create a subscription programmatically.
 
-  This endpoint only allows to create subscription on free products.
-  For paid products, use the checkout flow.
+  Supports free products and paid products with a trial that does not require
+  upfront payment setup. Paid subscriptions start with the product's configured
+  trial period. For other paid products, use the checkout flow.
+
+  Reference the customer by Polar ID or external ID. Reference the product by
+  Polar ID, or by external ID together with an external customer ID.
 
   No initial order will be created and no confirmation email will be sent.
 
@@ -48,7 +52,11 @@ defmodule PolarExpress.Services.SubscriptionsService do
       client,
       :get,
       "/v1/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Subscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/subscriptions/{id}",
+        resource: PolarExpress.Schemas.Subscription
+      )
     )
   end
 
@@ -88,7 +96,11 @@ defmodule PolarExpress.Services.SubscriptionsService do
       client,
       :delete,
       "/v1/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Subscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/subscriptions/{id}",
+        resource: PolarExpress.Schemas.Subscription
+      )
     )
   end
 
@@ -108,7 +120,11 @@ defmodule PolarExpress.Services.SubscriptionsService do
       client,
       :patch,
       "/v1/subscriptions/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Subscription)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/subscriptions/{id}",
+        resource: PolarExpress.Schemas.Subscription
+      )
     )
   end
 end

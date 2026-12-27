@@ -12,6 +12,8 @@ defmodule PolarExpress.Params.OrdersCreateOrderParams do
   * `custom_field_data` - Key-value object storing custom field values.
   * `customer_id` - The ID of the customer the order is for. Must belong to the order's organization. Format: uuid4.
   * `description` - A custom description for the order's line item, shown on the invoice and receipt (e.g. `5,000 tokens`). Defaults to the product name.
+  * `external_customer_id` - The ID of the customer in your system the order is for. Must belong to the order's organization.
+  * `external_product_id` - The ID of the one-time product in your system to charge for. Resolves to the current version of the product. Must belong to the order's organization. Only fixed-price, free and unit-based products are supported.
   * `metadata` - Key-value object allowing you to store additional information.
 
     The key must be a string with a maximum length of **40 characters**.
@@ -31,11 +33,13 @@ defmodule PolarExpress.Params.OrdersCreateOrderParams do
           amount: integer() | nil,
           currency: String.t() | nil,
           custom_field_data: map() | nil,
-          customer_id: String.t(),
+          customer_id: String.t() | nil,
           description: String.t() | nil,
+          external_customer_id: String.t() | nil,
+          external_product_id: String.t() | nil,
           metadata: map() | nil,
           organization_id: String.t() | nil,
-          product_id: String.t(),
+          product_id: String.t() | nil,
           units: integer() | nil
         }
 
@@ -45,6 +49,8 @@ defmodule PolarExpress.Params.OrdersCreateOrderParams do
     :custom_field_data,
     :customer_id,
     :description,
+    :external_customer_id,
+    :external_product_id,
     :metadata,
     :organization_id,
     :product_id,

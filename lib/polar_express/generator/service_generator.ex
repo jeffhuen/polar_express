@@ -169,11 +169,11 @@ defmodule PolarExpress.Generator.ServiceGenerator do
   defp return_type({:array, name}), do: "[#{Naming.schema_module(name)}.t()]"
 
   defp return_type({:discriminated, _property, mapping}) do
-    mapping
-    |> Map.values()
-    |> Enum.uniq()
-    |> Enum.sort()
-    |> Enum.map_join(" | ", &"#{Naming.schema_module(&1)}.t()")
+    return_type({:variants, mapping |> Map.values() |> Enum.uniq() |> Enum.sort()})
+  end
+
+  defp return_type({:variants, names}) do
+    Enum.map_join(names, " | ", &"#{Naming.schema_module(&1)}.t()")
   end
 
   # The `resource:` request option telling the client what to deserialize into.
@@ -188,6 +188,10 @@ defmodule PolarExpress.Generator.ServiceGenerator do
       end)
 
     ["resource: {:union, :discriminated, #{inspect(property)}, %{#{entries}}}"]
+  end
+
+  defp resource_opt({:variants, names}) do
+    ["resource: {:union, :variants, [#{Enum.map_join(names, ", ", &Naming.schema_module/1)}]}"]
   end
 
   defp resource_opt({_kind, name}), do: ["resource: #{Naming.schema_module(name)}"]
@@ -210,7 +214,8 @@ defmodule PolarExpress.Generator.ServiceGenerator do
     request_opts =
       ["params: params"] ++
         if(op.encoding, do: ["encoding: #{inspect(op.encoding)}"], else: []) ++
-        if(op.auth, do: [], else: ["auth: false"])
+        if(op.auth, do: [], else: ["auth: false"]) ++
+        if(Enum.empty?(op.path_params), do: [], else: ["route: #{inspect(op.path)}"])
 
     if raw_response? do
       """

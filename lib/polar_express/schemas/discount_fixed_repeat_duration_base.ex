@@ -5,11 +5,9 @@ defmodule PolarExpress.Schemas.DiscountFixedRepeatDurationBase do
   """
 
   @typedoc """
-  * `amount` - **Deprecated.**
   * `amounts` - Map of currency to fixed amount to discount from the total.
   * `code` - Code customers can use to apply the discount during checkout. Nullable.
   * `created_at` - Creation timestamp of the object. Format: date-time.
-  * `currency` - **Deprecated.**
   * `duration`
   * `duration_in_months`
   * `ends_at` - Timestamp after which the discount is no longer redeemable. Nullable.
@@ -27,11 +25,9 @@ defmodule PolarExpress.Schemas.DiscountFixedRepeatDurationBase do
   @type t :: %__MODULE__{}
 
   defstruct [
-    :amount,
     :amounts,
     :code,
     :created_at,
-    :currency,
     :duration,
     :duration_in_months,
     :ends_at,

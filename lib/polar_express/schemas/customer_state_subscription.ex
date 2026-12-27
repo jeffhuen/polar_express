@@ -17,6 +17,7 @@ defmodule PolarExpress.Schemas.CustomerStateSubscription do
   * `custom_field_data` - Key-value object storing custom field values.
   * `discount_id` - The ID of the applied discount, if any. Nullable.
   * `ends_at` - The timestamp when the subscription will end. Nullable.
+  * `external_product_id` - The external ID of the subscribed product, if any. It stays the same across product versions. Nullable.
   * `id` - The ID of the subscription. Format: uuid4.
   * `metadata`
   * `meters` - List of meters associated with the subscription.
@@ -24,7 +25,7 @@ defmodule PolarExpress.Schemas.CustomerStateSubscription do
   * `product_id` - The ID of the subscribed product. Format: uuid4.
   * `recurring_interval` - The interval at which the subscription recurs.
   * `seats` - The number of seats for seat-based subscriptions. None for non-seat subscriptions. Nullable.
-  * `started_at` - The timestamp when the subscription started. Nullable.
+  * `started_at` - The timestamp when the subscription started. Format: date-time.
   * `status` - Possible values: `active`, `trialing`.
   * `trial_end` - The end timestamp of the trial period, if any. Nullable.
   * `trial_start` - The start timestamp of the trial period, if any. Nullable.
@@ -43,6 +44,7 @@ defmodule PolarExpress.Schemas.CustomerStateSubscription do
     :custom_field_data,
     :discount_id,
     :ends_at,
+    :external_product_id,
     :id,
     :metadata,
     :meters,

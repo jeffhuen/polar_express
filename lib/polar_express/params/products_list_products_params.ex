@@ -4,11 +4,16 @@ defmodule PolarExpress.Params.ProductsListProductsParams do
 
   @typedoc """
   * `benefit_id` - Filter products granting specific benefit.
+  * `catalog_id` - Filter by catalog ID.
+  * `catalog_status` - Filter by catalog status.
+  * `custom_field_slug` - Filter products with one of these custom fields attached.
+  * `external_id` - Filter by product external ID.
   * `id` - Filter by product ID.
   * `is_archived` - Filter on archived products.
   * `is_recurring` - Filter on recurring products. If `true`, only subscriptions tiers are returned. If `false`, only one-time purchase products are returned.
   * `limit` - Size of a page, defaults to 10. Maximum is 100.
   * `metadata` - Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
+  * `meter_id` - Filter products with a metered price on one of these meters.
   * `organization_id` - Filter by organization ID.
   * `page` - Page number, defaults to 1.
   * `query` - Filter by product name.
@@ -17,11 +22,16 @@ defmodule PolarExpress.Params.ProductsListProductsParams do
   """
   @type t :: %__MODULE__{
           benefit_id: String.t() | [String.t()] | nil,
+          catalog_id: String.t() | [String.t()] | nil,
+          catalog_status: String.t() | [String.t()] | nil,
+          custom_field_slug: String.t() | [String.t()] | nil,
+          external_id: String.t() | [String.t()] | nil,
           id: String.t() | [String.t()] | nil,
           is_archived: boolean() | nil,
           is_recurring: boolean() | nil,
           limit: integer() | nil,
           metadata: map() | nil,
+          meter_id: String.t() | [String.t()] | nil,
           organization_id: String.t() | [String.t()] | nil,
           page: integer() | nil,
           query: String.t() | nil,
@@ -31,11 +41,16 @@ defmodule PolarExpress.Params.ProductsListProductsParams do
 
   defstruct [
     :benefit_id,
+    :catalog_id,
+    :catalog_status,
+    :custom_field_slug,
+    :external_id,
     :id,
     :is_archived,
     :is_recurring,
     :limit,
     :metadata,
+    :meter_id,
     :organization_id,
     :page,
     :query,

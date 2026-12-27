@@ -43,7 +43,7 @@ defmodule PolarExpress.Services.CustomFieldsService do
       client,
       :delete,
       "/v1/custom-fields/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/custom-fields/{id}")
     )
   end
 
@@ -63,7 +63,11 @@ defmodule PolarExpress.Services.CustomFieldsService do
       client,
       :get,
       "/v1/custom-fields/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomField)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/custom-fields/{id}",
+        resource: PolarExpress.Schemas.CustomField
+      )
     )
   end
 
@@ -103,7 +107,11 @@ defmodule PolarExpress.Services.CustomFieldsService do
       client,
       :patch,
       "/v1/custom-fields/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomField)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/custom-fields/{id}",
+        resource: PolarExpress.Schemas.CustomField
+      )
     )
   end
 end

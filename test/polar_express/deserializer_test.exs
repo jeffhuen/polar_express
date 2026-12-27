@@ -310,39 +310,9 @@ defmodule PolarExpress.DeserializerTest do
       assert price.price_currency == "usd"
     end
 
-    test "tells legacy prices from current ones in list, single and map fields" do
-      alias PolarExpress.Schemas, as: S
-
-      legacy_fields = %{"type" => "recurring", "recurring_interval" => "year", "legacy" => true}
-
-      for {amount_type, current, legacy} <- [
-            {"fixed", S.ProductPriceFixed, S.LegacyRecurringProductPriceFixed},
-            {"custom", S.ProductPriceCustom, S.LegacyRecurringProductPriceCustom}
-          ],
-          # `type` alone must not make a price legacy.
-          {extra, module} <- [
-            {%{}, current},
-            {%{"type" => "one_time"}, current},
-            {legacy_fields, legacy}
-          ] do
-        price = Map.merge(%{"id" => "price_1", "amount_type" => amount_type}, extra)
-
-        product = Deserializer.cast(%{"prices" => [price]}, resource: S.Product)
-        assert [%{__struct__: ^module}] = product.prices
-
-        checkout =
-          Deserializer.cast(%{"product_price" => price, "prices" => %{"prod_1" => [price]}},
-            resource: S.Checkout
-          )
-
-        assert %{__struct__: ^module} = checkout.product_price
-        assert %{"prod_1" => [%{__struct__: ^module}]} = checkout.prices
-      end
-    end
-
     # The first member that claims a discriminator value wins, so an overlap that
     # a new spec brings in would return the wrong struct without any error.
-    test "legacy prices are the only union members that share a discriminator value" do
+    test "no union has members that share a discriminator value" do
       {:ok, modules} = :application.get_key(:polar_express, :modules)
 
       unions =
@@ -351,7 +321,7 @@ defmodule PolarExpress.DeserializerTest do
             function_exported?(module, :__inner_types__, 0),
             {field, type} <- module.__inner_types__(),
             [_ | _] = members <- [union_members(type)],
-            do: {module, field, members -- [PolarExpress.Schemas.LegacyRecurringProductPrice]}
+            do: {module, field, members}
 
       assert unions != []
 
@@ -396,8 +366,7 @@ defmodule PolarExpress.DeserializerTest do
           "name" => "10% off",
           "type" => "fixed",
           "duration" => "once",
-          "amount" => 500,
-          "currency" => "usd"
+          "amounts" => %{"usd" => 500}
         }
       }
 
@@ -416,8 +385,7 @@ defmodule PolarExpress.DeserializerTest do
           "type" => "fixed",
           "duration" => "repeating",
           "duration_in_months" => 3,
-          "amount" => 500,
-          "currency" => "usd"
+          "amounts" => %{"usd" => 500}
         }
       }
 
@@ -427,7 +395,7 @@ defmodule PolarExpress.DeserializerTest do
       assert %PolarExpress.Schemas.CheckoutDiscountFixedRepeatDuration{} = result.discount
       assert result.discount.id == "disc_1"
       assert result.discount.duration_in_months == 3
-      assert result.discount.amount == 500
+      assert result.discount.amounts == %{"usd" => 500}
     end
 
     test "resolves checkout discount to percentage repeat variant" do

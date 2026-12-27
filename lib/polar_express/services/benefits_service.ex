@@ -47,7 +47,7 @@ defmodule PolarExpress.Services.BenefitsService do
       client,
       :delete,
       "/v1/benefits/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/benefits/{id}")
     )
   end
 
@@ -67,7 +67,35 @@ defmodule PolarExpress.Services.BenefitsService do
       client,
       :get,
       "/v1/benefits/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Benefit)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/benefits/{id}",
+        resource: PolarExpress.Schemas.Benefit
+      )
+    )
+  end
+
+  @doc """
+  Get Benefit by External ID
+
+  Get a benefit by external ID.
+
+  **Scopes**: `benefits:read` `benefits:write`
+
+  See `PolarExpress.Params.BenefitsGetBenefitByExternalIdParams` for parameter details.
+  """
+  @spec get_benefit_by_external_id(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, PolarExpress.Schemas.Benefit.t()} | {:error, PolarExpress.Error.t()}
+  def get_benefit_by_external_id(client, external_id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :get,
+      "/v1/benefits/external/#{Client.encode_path_param(external_id)}",
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/benefits/external/{external_id}",
+        resource: PolarExpress.Schemas.Benefit
+      )
     )
   end
 
@@ -87,7 +115,11 @@ defmodule PolarExpress.Services.BenefitsService do
       client,
       :get,
       "/v1/benefits/#{Client.encode_path_param(id)}/files",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.BenefitDownloadableFile)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/benefits/{id}/files",
+        resource: PolarExpress.Schemas.BenefitDownloadableFile
+      )
     )
   end
 
@@ -109,7 +141,11 @@ defmodule PolarExpress.Services.BenefitsService do
       client,
       :get,
       "/v1/benefits/#{Client.encode_path_param(id)}/grants",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.BenefitGrant)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/benefits/{id}/grants",
+        resource: PolarExpress.Schemas.BenefitGrant
+      )
     )
   end
 
@@ -149,7 +185,11 @@ defmodule PolarExpress.Services.BenefitsService do
       client,
       :patch,
       "/v1/benefits/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Benefit)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/benefits/{id}",
+        resource: PolarExpress.Schemas.Benefit
+      )
     )
   end
 end

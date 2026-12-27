@@ -5,11 +5,12 @@ defmodule PolarExpress.Schemas.MeterUpdate do
   """
 
   @typedoc """
-  * `aggregation` - The aggregation to apply on the filtered events to calculate the meter. Nullable.
+  * `aggregation` - The aggregation to apply on the filtered events to calculate the meter.
   * `custom_label` - The label for the custom unit. Required when unit is 'custom'. Nullable.
   * `custom_multiplier` - The multiplier to convert from base unit to display scale. Required when unit is 'custom'. Nullable.
-  * `filter` - The filter to apply on events that'll be used to calculate the meter. Nullable.
-  * `is_archived` - Whether the meter is archived. Archived meters are no longer used for billing. Nullable.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. It must start with a letter or digit and contain only letters, digits, `_`, `-`, `.` and `:`. Nullable.
+  * `filter` - The filter to apply on events that'll be used to calculate the meter.
+  * `is_archived` - Whether the meter is archived. Archived meters are no longer used for billing.
   * `metadata` - Key-value object allowing you to store additional information.
 
   The key must be a string with a maximum length of **40 characters**.
@@ -21,8 +22,8 @@ defmodule PolarExpress.Schemas.MeterUpdate do
   * A boolean
 
   You can store up to **50 key-value pairs**.
-  * `name` - The name of the meter. Will be shown on customer's invoices and usage. Nullable.
-  * `unit` - The unit of the meter. Nullable.
+  * `name` - The name of the meter. Will be shown on customer's invoices and usage. Max length: 128.
+  * `unit` - The unit of the meter.
   """
   @type t :: %__MODULE__{}
 
@@ -30,6 +31,7 @@ defmodule PolarExpress.Schemas.MeterUpdate do
     :aggregation,
     :custom_label,
     :custom_multiplier,
+    :external_id,
     :filter,
     :is_archived,
     :metadata,

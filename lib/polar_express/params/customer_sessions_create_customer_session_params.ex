@@ -7,10 +7,10 @@ defmodule PolarExpress.Params.CustomerSessionsCreateCustomerSessionParams do
   """
 
   @typedoc """
-  * `customer_id` - ID of the customer to create a session for. Format: uuid4.
-  * `external_customer_id` - External ID of the customer to create a session for.
-  * `external_member_id` - External ID of the member to create a session for. Alternative to `member_id`.
-  * `member_id` - ID of the member to create a session for. When not provided, the owner member of the customer will be used for individual customers.
+  * `customer_id` - ID of the customer to create a session for. Can't be combined with `external_customer_id`. Format: uuid4.
+  * `external_customer_id` - External ID of the customer to create a session for. Can't be combined with `customer_id`.
+  * `external_member_id` - External ID of the member to create a session for. Alternative to `member_id`. Don't pass `external_member_id` with `member_id`. You can use this field with either `customer_id` or `external_customer_id`. The member must belong to that customer.
+  * `member_id` - ID of the member to create a session for. When not provided, the owner member of the customer will be used for individual customers. Don't pass `member_id` with `external_member_id`.
   * `return_url` - When set, a back button will be shown in the customer portal to return to this URL.
   """
   @type t :: %__MODULE__{

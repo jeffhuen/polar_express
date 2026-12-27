@@ -43,7 +43,11 @@ defmodule PolarExpress.Services.EventTypesService do
       client,
       :patch,
       "/v1/event-types/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.EventType)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/event-types/{id}",
+        resource: PolarExpress.Schemas.EventType
+      )
     )
   end
 end

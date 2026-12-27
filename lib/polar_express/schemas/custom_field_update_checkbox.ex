@@ -18,9 +18,9 @@ defmodule PolarExpress.Schemas.CustomFieldUpdateCheckbox do
   * A boolean
 
   You can store up to **50 key-value pairs**.
-  * `name` - Nullable.
-  * `properties` - Nullable.
-  * `slug` - Nullable.
+  * `name` - Name of the custom field.
+  * `properties`
+  * `slug` - Identifier of the custom field. It'll be used as key when storing the value. Must be unique across the organization.It can only contain ASCII letters, numbers and hyphens.
   * `type`
   """
   @type t :: %__MODULE__{}

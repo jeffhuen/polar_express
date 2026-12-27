@@ -5,7 +5,8 @@ defmodule PolarExpress.Schemas.BenefitDownloadablesUpdate do
   """
 
   @typedoc """
-  * `description` - The description of the benefit. Will be displayed on products having this benefit. Nullable.
+  * `description` - The description of the benefit. Will be displayed on products having this benefit. Max length: 42.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. It must start with a letter or digit and contain only letters, digits, `_`, `-`, `.` and `:`.
   * `metadata` - Key-value object allowing you to store additional information.
 
   The key must be a string with a maximum length of **40 characters**.
@@ -17,12 +18,12 @@ defmodule PolarExpress.Schemas.BenefitDownloadablesUpdate do
   * A boolean
 
   You can store up to **50 key-value pairs**.
-  * `properties` - Nullable.
+  * `properties`
   * `type`
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:description, :metadata, :properties, :type]
+  defstruct [:description, :external_id, :metadata, :properties, :type]
 
   @schema_name "BenefitDownloadablesUpdate"
   def schema_name, do: @schema_name

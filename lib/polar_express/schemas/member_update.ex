@@ -7,9 +7,9 @@ defmodule PolarExpress.Schemas.MemberUpdate do
   """
 
   @typedoc """
-  * `email` - Nullable.
-  * `name` - Nullable.
-  * `role` - The role of the member within the customer. Nullable.
+  * `email` - Format: email.
+  * `name` - The name of the member. Max length: 256.
+  * `role` - The role of the member within the customer.
   """
   @type t :: %__MODULE__{}
 

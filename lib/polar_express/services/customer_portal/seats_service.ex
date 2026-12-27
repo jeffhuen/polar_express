@@ -73,7 +73,11 @@ defmodule PolarExpress.Services.CustomerPortal.SeatsService do
       client,
       :post,
       "/v1/customer-portal/seats/#{Client.encode_path_param(seat_id)}/resend",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerSeat)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/seats/{seat_id}/resend",
+        resource: PolarExpress.Schemas.CustomerSeat
+      )
     )
   end
 
@@ -89,7 +93,11 @@ defmodule PolarExpress.Services.CustomerPortal.SeatsService do
       client,
       :delete,
       "/v1/customer-portal/seats/#{Client.encode_path_param(seat_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerSeat)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customer-portal/seats/{seat_id}",
+        resource: PolarExpress.Schemas.CustomerSeat
+      )
     )
   end
 end

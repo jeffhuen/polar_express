@@ -22,8 +22,6 @@ defmodule PolarExpress.Params.CheckoutLinksCreateCheckoutLinkParams do
 
     You can store up to **50 key-value pairs**.
   * `payment_processor` - Payment processor to use. Currently only Stripe is supported. Possible values: `stripe`.
-  * `product_id` - Format: uuid4.
-  * `product_price_id` - Format: uuid4.
   * `products` - List of products that will be available to select at checkout.
   * `require_billing_address` - Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting.
   * `return_url` - When set, a back button will be shown in the checkout to return to this URL.
@@ -31,6 +29,7 @@ defmodule PolarExpress.Params.CheckoutLinksCreateCheckoutLinkParams do
   * `success_url` - URL where the customer will be redirected after a successful payment.You can add the `checkout_id={CHECKOUT_ID}` query parameter to retrieve the checkout session id.
   * `trial_interval` - The interval unit for the trial period.
   * `trial_interval_count` - The number of interval units for the trial period.
+  * `trial_payment_setup_required` - Whether customers must provide a payment method to start a trial. If `false`, customers can start a trial without entering payment details. If `null`, the product's setting is used.
   * `units` - Preconfigured number of units for unit-based pricing. When set, checkout sessions created from this link are locked to this number of units and the customer won't be able to change it. All products on the link must use unit-based pricing and allow this number of units. If the products no longer accommodate this value when the link is opened, it'll be ignored.
   """
   @type t :: %__MODULE__{
@@ -39,15 +38,14 @@ defmodule PolarExpress.Params.CheckoutLinksCreateCheckoutLinkParams do
           label: String.t() | nil,
           metadata: map() | nil,
           payment_processor: String.t(),
-          product_id: String.t() | nil,
-          product_price_id: String.t() | nil,
-          products: [String.t()] | nil,
+          products: [String.t()],
           require_billing_address: boolean() | nil,
           return_url: String.t() | nil,
           seats: integer() | nil,
           success_url: String.t() | nil,
           trial_interval: String.t() | nil,
           trial_interval_count: integer() | nil,
+          trial_payment_setup_required: boolean() | nil,
           units: integer() | nil
         }
 
@@ -57,8 +55,6 @@ defmodule PolarExpress.Params.CheckoutLinksCreateCheckoutLinkParams do
     :label,
     :metadata,
     :payment_processor,
-    :product_id,
-    :product_price_id,
     :products,
     :require_billing_address,
     :return_url,
@@ -66,6 +62,7 @@ defmodule PolarExpress.Params.CheckoutLinksCreateCheckoutLinkParams do
     :success_url,
     :trial_interval,
     :trial_interval_count,
+    :trial_payment_setup_required,
     :units
   ]
 end

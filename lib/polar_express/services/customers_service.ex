@@ -48,7 +48,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :post,
       "/v1/customers/#{Client.encode_path_param(id)}/members",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}/members",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 
@@ -68,7 +72,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :post,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}/members",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}/members",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 
@@ -102,7 +110,7 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :delete,
       "/v1/customers/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/customers/{id}")
     )
   end
 
@@ -126,7 +134,7 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :delete,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/customers/external/{external_id}")
     )
   end
 
@@ -146,7 +154,7 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :delete,
       "/v1/customers/#{Client.encode_path_param(id)}/members/#{Client.encode_path_param(member_id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/customers/{id}/members/{member_id}")
     )
   end
 
@@ -172,7 +180,10 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :delete,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}/members/#{Client.encode_path_param(member_external_id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}/members/{member_external_id}"
+      )
     )
   end
 
@@ -192,7 +203,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Customer)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}",
+        resource: PolarExpress.Schemas.Customer
+      )
     )
   end
 
@@ -212,7 +227,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Customer)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}",
+        resource: PolarExpress.Schemas.Customer
+      )
     )
   end
 
@@ -238,7 +257,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/#{Client.encode_path_param(id)}/state",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerState)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}/state",
+        resource: PolarExpress.Schemas.CustomerState
+      )
     )
   end
 
@@ -264,7 +287,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}/state",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.CustomerState)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}/state",
+        resource: PolarExpress.Schemas.CustomerState
+      )
     )
   end
 
@@ -284,7 +311,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/#{Client.encode_path_param(id)}/members/#{Client.encode_path_param(member_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}/members/{member_id}",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 
@@ -310,7 +341,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}/members/#{Client.encode_path_param(member_external_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}/members/{member_external_id}",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 
@@ -330,7 +365,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/#{Client.encode_path_param(id)}/payment-methods",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.PaymentMethod)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}/payment-methods",
+        resource: PolarExpress.Schemas.PaymentMethod
+      )
     )
   end
 
@@ -350,7 +389,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}/payment-methods",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.PaymentMethod)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}/payment-methods",
+        resource: PolarExpress.Schemas.PaymentMethod
+      )
     )
   end
 
@@ -390,7 +433,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/#{Client.encode_path_param(id)}/members",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}/members",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 
@@ -410,7 +457,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :get,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}/members",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}/members",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 
@@ -430,7 +481,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :patch,
       "/v1/customers/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Customer)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}",
+        resource: PolarExpress.Schemas.Customer
+      )
     )
   end
 
@@ -450,7 +505,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :patch,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Customer)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}",
+        resource: PolarExpress.Schemas.Customer
+      )
     )
   end
 
@@ -472,7 +531,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :patch,
       "/v1/customers/#{Client.encode_path_param(id)}/members/#{Client.encode_path_param(member_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/{id}/members/{member_id}",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 
@@ -498,7 +561,11 @@ defmodule PolarExpress.Services.CustomersService do
       client,
       :patch,
       "/v1/customers/external/#{Client.encode_path_param(external_id)}/members/#{Client.encode_path_param(member_external_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Member)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/customers/external/{external_id}/members/{member_external_id}",
+        resource: PolarExpress.Schemas.Member
+      )
     )
   end
 end

@@ -68,7 +68,11 @@ defmodule PolarExpress.Services.LicenseKeysService do
       client,
       :get,
       "/v1/license-keys/#{Client.encode_path_param(id)}/activations/#{Client.encode_path_param(activation_id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.LicenseKeyActivationRead)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/license-keys/{id}/activations/{activation_id}",
+        resource: PolarExpress.Schemas.LicenseKeyActivationRead
+      )
     )
   end
 
@@ -91,6 +95,7 @@ defmodule PolarExpress.Services.LicenseKeysService do
       "/v1/license-keys/#{Client.encode_path_param(id)}",
       Keyword.merge(opts,
         params: params,
+        route: "/v1/license-keys/{id}",
         resource: PolarExpress.Schemas.LicenseKeyWithActivations
       )
     )
@@ -136,7 +141,11 @@ defmodule PolarExpress.Services.LicenseKeysService do
       client,
       :post,
       "/v1/license-keys/#{Client.encode_path_param(id)}/rotate",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.RotatedLicenseKey)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/license-keys/{id}/rotate",
+        resource: PolarExpress.Schemas.RotatedLicenseKey
+      )
     )
   end
 
@@ -156,7 +165,11 @@ defmodule PolarExpress.Services.LicenseKeysService do
       client,
       :patch,
       "/v1/license-keys/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.LicenseKeyRead)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/license-keys/{id}",
+        resource: PolarExpress.Schemas.LicenseKeyRead
+      )
     )
   end
 

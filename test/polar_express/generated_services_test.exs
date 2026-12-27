@@ -7,7 +7,10 @@ defmodule PolarExpress.GeneratedServicesTest do
 
   alias PolarExpress.Schemas.AuthorizeOrganization
   alias PolarExpress.Schemas.AuthorizeResponseOrganization
+  alias PolarExpress.Schemas.CustomerOrder
+  alias PolarExpress.Schemas.PaymentRecoveryOrder
   alias PolarExpress.Schemas.UserInfoUser
+  alias PolarExpress.Services.CustomerPortal
   alias PolarExpress.Services.CustomersService
   alias PolarExpress.Services.Oauth2Service
 
@@ -43,6 +46,25 @@ defmodule PolarExpress.GeneratedServicesTest do
 
       assert {:ok, %AuthorizeResponseOrganization{sub: sub}} = Oauth2Service.authorize(client)
       assert %AuthorizeOrganization{slug: "acme", name: "Acme"} = sub
+    end
+
+    test "a portal order is a full order or, for a recovery token, its payment details", %{
+      client: client
+    } do
+      PolarExpress.Test.stub(fn _ ->
+        {200, [], ~s({"id":"o_1","status":"pending","currency":"usd","is_payment_required":true})}
+      end)
+
+      assert {:ok, %CustomerOrder{id: "o_1"}} =
+               CustomerPortal.OrdersService.get_order(client, "o_1")
+
+      PolarExpress.Test.stub(fn _ ->
+        {200, [],
+         ~s({"type":"payment_recovery_order","due_amount":500,"currency":"usd","status":"pending","payment_processor_metadata":{}})}
+      end)
+
+      assert {:ok, %PaymentRecoveryOrder{due_amount: 500}} =
+               CustomerPortal.OrdersService.get_order(client, "o_1")
     end
 
     test "userinfo returns the variant that holds every field", %{client: client} do

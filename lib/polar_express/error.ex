@@ -29,6 +29,10 @@ defmodule PolarExpress.Error do
 
   Polar's own error name, such as `"ResourceNotFound"` or
   `"AlreadyCanceledSubscription"`, is in `error_code`.
+
+  `request_id` identifies the request in the logs of Polar's hosting provider. It
+  is the `Rndr-Id` response header, or `CF-Ray` when Cloudflare answered before
+  the request reached Polar.
   """
 
   @type error_type ::
@@ -72,7 +76,6 @@ defmodule PolarExpress.Error do
   @doc "Build an error from an HTTP response."
   @spec from_response(integer(), String.t(), [{String.t(), String.t()}]) :: t()
   def from_response(status, body, headers) do
-    request_id = get_header(headers, "request-id") || get_header(headers, "x-request-id")
     retry_after = get_header(headers, "retry-after")
 
     # Polar returns error objects shaped like
@@ -94,7 +97,7 @@ defmodule PolarExpress.Error do
       http_status: status,
       http_body: body,
       http_headers: headers,
-      request_id: request_id,
+      request_id: request_id(headers),
       retry_after: parse_retry_after(retry_after)
     }
   end
@@ -115,9 +118,15 @@ defmodule PolarExpress.Error do
       http_status: status,
       http_body: body,
       http_headers: headers,
-      request_id: get_header(headers, "request-id") || get_header(headers, "x-request-id")
+      request_id: request_id(headers)
     }
   end
+
+  @doc false
+  # Polar sends no request ID of its own. Its host (Render) and its CDN
+  # (Cloudflare) each add one; the CDN's is all there is on its own errors.
+  @spec request_id([{String.t(), String.t()}]) :: String.t() | nil
+  def request_id(headers), do: get_header(headers, "rndr-id") || get_header(headers, "cf-ray")
 
   @doc "Build a webhook signature verification error."
   @spec signature_verification_error(String.t()) :: t()

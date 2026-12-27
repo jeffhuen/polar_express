@@ -20,6 +20,7 @@ defmodule PolarExpress.Generator.OpenAPI do
           nil
           | {:schema | :list | :array, String.t()}
           | {:discriminated, String.t(), %{String.t() => String.t()}}
+          | {:variants, [String.t()]}
 
   @doc """
   Parse the Polar OpenAPI spec into a normalized structure.
@@ -226,13 +227,16 @@ defmodule PolarExpress.Generator.OpenAPI do
     {:discriminated, property, Map.new(mapping, fn {value, ref} -> {value, ref_to_name(ref)} end)}
   end
 
-  defp common_shape(_shapes, _discriminator, variants, schema_index) do
-    variants |> Enum.map(&ref_to_name(&1["$ref"])) |> widest_variant(schema_index)
+  defp common_shape(shapes, _discriminator, variants, schema_index) do
+    names = Enum.map(variants, &ref_to_name(&1["$ref"]))
+
+    widest_variant(names, schema_index) ||
+      if Enum.all?(shapes, &match?({:schema, _}, &1)), do: {:variants, names}
   end
 
   # Without a discriminator, a variant whose properties include every other
   # variant's (with identical definitions) represents all of them losslessly.
-  # Otherwise the response stays a plain map.
+  # Otherwise the deserializer picks the variant that has the response's fields.
   defp widest_variant(names, schema_index) do
     variants = Enum.map(names, &{&1, get_in(schema_index, [&1, "properties"])})
 

@@ -15,7 +15,7 @@ defmodule PolarExpress.Params.CheckoutsCreateCheckoutSessionParams do
   * `customer_billing_address`
   * `customer_billing_name`
   * `customer_email`
-  * `customer_id` - ID of an existing customer in the organization. The customer data will be pre-filled in the checkout form. The resulting order will be linked to this customer.
+  * `customer_id` - ID of an existing customer in the organization. The customer data will be pre-filled in the checkout form. The resulting order will be linked to this customer. Can't be combined with `external_customer_id`.
   * `customer_ip_address`
   * `customer_metadata` - Key-value object allowing you to store additional information that'll be copied to the created customer.
 
@@ -32,7 +32,8 @@ defmodule PolarExpress.Params.CheckoutsCreateCheckoutSessionParams do
   * `customer_tax_id`
   * `discount_id` - ID of the discount to apply to the checkout.
   * `embed_origin` - If you plan to embed the checkout session, set this to the Origin of the embedding page. It'll allow the Polar iframe to communicate with the parent page.
-  * `external_customer_id` - ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set.
+  * `external_customer_id` - ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set. Can't be combined with `customer_id`.
+  * `external_products` - List of product external IDs available to select at that checkout. The first one will be selected by default.
   * `is_business_customer` - Whether the customer is a business or an individual. If `true`, the customer will be required to fill their full billing address and billing name.
   * `locale`
   * `max_seats` - Maximum number of seats (works with seat-based pricing only)
@@ -50,7 +51,7 @@ defmodule PolarExpress.Params.CheckoutsCreateCheckoutSessionParams do
     You can store up to **50 key-value pairs**.
   * `min_seats` - Minimum number of seats (works with seat-based pricing only)
   * `min_units` - Minimum number of units (works with unit-based pricing only)
-  * `prices` - Optional mapping of product IDs to a list of ad-hoc prices to create for that product. If not set, catalog prices of the product will be used.
+  * `prices`
   * `products` - List of product IDs available to select at that checkout. The first one will be selected by default.
   * `require_billing_address` - Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting. If you preset the billing address, this setting will be automatically set to `true`.
   * `return_url` - When set, a back button will be shown in the checkout to return to this URL.
@@ -78,6 +79,7 @@ defmodule PolarExpress.Params.CheckoutsCreateCheckoutSessionParams do
           discount_id: String.t() | nil,
           embed_origin: String.t() | nil,
           external_customer_id: String.t() | nil,
+          external_products: [String.t()] | nil,
           is_business_customer: boolean() | nil,
           locale: String.t() | nil,
           max_seats: integer() | nil,
@@ -86,7 +88,7 @@ defmodule PolarExpress.Params.CheckoutsCreateCheckoutSessionParams do
           min_seats: integer() | nil,
           min_units: integer() | nil,
           prices: map() | nil,
-          products: [String.t()],
+          products: [String.t()] | nil,
           require_billing_address: boolean() | nil,
           return_url: String.t() | nil,
           seats: integer() | nil,
@@ -114,6 +116,7 @@ defmodule PolarExpress.Params.CheckoutsCreateCheckoutSessionParams do
     :discount_id,
     :embed_origin,
     :external_customer_id,
+    :external_products,
     :is_business_customer,
     :locale,
     :max_seats,

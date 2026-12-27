@@ -7,8 +7,9 @@ defmodule PolarExpress.Params.ProductsUpdateProductParams do
   """
 
   @typedoc """
-  * `attached_custom_fields`
+  * `attached_custom_fields` - List of custom fields to attach.
   * `description` - The description of the product.
+  * `external_id` - An ID from your own system to reference this resource. It must be unique within the organization for this type of resource. It must start with a letter or digit and contain only letters, digits, `_`, `-`, `.` and `:`.
   * `is_archived` - Whether the product is archived. If `true`, the product won't be available for purchase anymore. Existing customers will still have access to their benefits, and subscriptions will continue normally.
   * `medias` - List of file IDs. Each one must be on the same organization as the product, of type `product_media` and correctly uploaded.
   * `metadata` - Key-value object allowing you to store additional information.
@@ -22,41 +23,40 @@ defmodule PolarExpress.Params.ProductsUpdateProductParams do
     * A boolean
 
     You can store up to **50 key-value pairs**.
-  * `name`
+  * `name` - The name of the product. Max length: 64.
   * `prices` - List of available prices for this product. If you want to keep existing prices, include them in the list as an `ExistingProductPrice` object.
-  * `recurring_interval` - The recurring interval of the product. If `None`, the product is a one-time purchase. **Can only be set on legacy recurring products. Once set, it can't be changed.**
-  * `recurring_interval_count` - Number of interval units of the subscription. If this is set to 1 the charge will happen every interval (e.g. every month), if set to 2 it will be every other month, and so on. Once set, it can't be changed.**
   * `trial_interval` - The interval unit for the trial period.
   * `trial_interval_count` - The number of interval units for the trial period.
+  * `trial_payment_setup_required` - Whether customers must provide a payment method to start a trial. If `false`, customers can start a trial without entering payment details.
   * `visibility` - The visibility of the product.
   """
   @type t :: %__MODULE__{
           attached_custom_fields: [map()] | nil,
           description: String.t() | nil,
+          external_id: String.t() | nil,
           is_archived: boolean() | nil,
           medias: [String.t()] | nil,
           metadata: map() | nil,
           name: String.t() | nil,
           prices: [map()] | nil,
-          recurring_interval: String.t() | nil,
-          recurring_interval_count: integer() | nil,
           trial_interval: String.t() | nil,
           trial_interval_count: integer() | nil,
+          trial_payment_setup_required: boolean() | nil,
           visibility: String.t() | nil
         }
 
   defstruct [
     :attached_custom_fields,
     :description,
+    :external_id,
     :is_archived,
     :medias,
     :metadata,
     :name,
     :prices,
-    :recurring_interval,
-    :recurring_interval_count,
     :trial_interval,
     :trial_interval_count,
+    :trial_payment_setup_required,
     :visibility
   ]
 end

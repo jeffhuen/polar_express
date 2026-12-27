@@ -3,8 +3,11 @@ defmodule PolarExpress.Params.CheckoutsListCheckoutSessionsParams do
   @moduledoc "Parameters for checkouts list checkout sessions."
 
   @typedoc """
+  * `created_after` - Only include checkout sessions created after this date.
+  * `created_before` - Only include checkout sessions created before this date.
   * `customer_id` - Filter by customer ID.
   * `external_customer_id` - Filter by customer external ID.
+  * `external_product_id` - Filter by product external ID.
   * `limit` - Size of a page, defaults to 10. Maximum is 100.
   * `organization_id` - Filter by organization ID.
   * `page` - Page number, defaults to 1.
@@ -14,8 +17,11 @@ defmodule PolarExpress.Params.CheckoutsListCheckoutSessionsParams do
   * `status` - Filter by checkout session status.
   """
   @type t :: %__MODULE__{
+          created_after: String.t() | nil,
+          created_before: String.t() | nil,
           customer_id: String.t() | [String.t()] | nil,
           external_customer_id: String.t() | [String.t()] | nil,
+          external_product_id: String.t() | [String.t()] | nil,
           limit: integer() | nil,
           organization_id: String.t() | [String.t()] | nil,
           page: integer() | nil,
@@ -26,8 +32,11 @@ defmodule PolarExpress.Params.CheckoutsListCheckoutSessionsParams do
         }
 
   defstruct [
+    :created_after,
+    :created_before,
     :customer_id,
     :external_customer_id,
+    :external_product_id,
     :limit,
     :organization_id,
     :page,

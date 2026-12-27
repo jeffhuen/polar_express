@@ -5,8 +5,8 @@ defmodule PolarExpress.Schemas.FilePatch do
   """
 
   @typedoc """
-  * `name` - Nullable.
-  * `version` - Nullable.
+  * `name`
+  * `version`
   """
   @type t :: %__MODULE__{}
 

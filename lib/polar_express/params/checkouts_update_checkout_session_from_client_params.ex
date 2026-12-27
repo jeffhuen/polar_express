@@ -8,9 +8,9 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionFromClientParams do
 
   @typedoc """
   * `allow_trial` - Disable the trial period for the checkout session. It's mainly useful when the trial is blocked because the customer already redeemed one.
-  * `amount`
+  * `amount` - Amount in cents, before discounts and taxes. Only useful for custom prices, it'll be ignored for fixed and free prices.
   * `custom_field_data` - Key-value object storing custom field values.
-  * `customer_billing_address`
+  * `customer_billing_address` - Billing address of the customer.
   * `customer_billing_name`
   * `customer_email`
   * `customer_name`
@@ -19,8 +19,7 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionFromClientParams do
   * `is_business_customer`
   * `locale`
   * `payment_method_type` - Payment method type selected by the customer in the checkout form, e.g. `card`, `apple_pay` or `upi`.
-  * `product_id` - ID of the product to checkout. Must be present in the checkout's product list.
-  * `product_price_id` - ID of the product price to checkout. Must correspond to a price present in the checkout's product list.
+  * `product_id` - ID of the product to checkout. Must be present in the checkout's product list. Format: uuid4.
   * `seats` - Number of seats for seat-based pricing.
   * `units` - Number of units for unit-based pricing.
   """
@@ -38,7 +37,6 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionFromClientParams do
           locale: String.t() | nil,
           payment_method_type: String.t() | nil,
           product_id: String.t() | nil,
-          product_price_id: String.t() | nil,
           seats: integer() | nil,
           units: integer() | nil
         }
@@ -57,7 +55,6 @@ defmodule PolarExpress.Params.CheckoutsUpdateCheckoutSessionFromClientParams do
     :locale,
     :payment_method_type,
     :product_id,
-    :product_price_id,
     :seats,
     :units
   ]

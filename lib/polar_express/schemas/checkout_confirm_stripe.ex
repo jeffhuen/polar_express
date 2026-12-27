@@ -7,23 +7,22 @@ defmodule PolarExpress.Schemas.CheckoutConfirmStripe do
   """
 
   @typedoc """
-  * `allow_trial` - Disable the trial period for the checkout session. It's mainly useful when the trial is blocked because the customer already redeemed one. Nullable.
-  * `amount` - Nullable.
-  * `confirmation_token_id` - ID of the Stripe confirmation token. Required for fixed prices and custom prices. Nullable.
+  * `allow_trial` - Disable the trial period for the checkout session. It's mainly useful when the trial is blocked because the customer already redeemed one.
+  * `amount` - Amount in cents, before discounts and taxes. Only useful for custom prices, it'll be ignored for fixed and free prices.
+  * `confirmation_token_id` - ID of the Stripe confirmation token. Required for fixed prices and custom prices.
   * `custom_field_data` - Key-value object storing custom field values.
-  * `customer_billing_address` - Nullable.
+  * `customer_billing_address` - Billing address of the customer.
   * `customer_billing_name` - Nullable.
   * `customer_email` - Nullable.
   * `customer_name` - Nullable.
   * `customer_tax_id` - Nullable.
   * `discount_code` - Discount code to apply to the checkout. Nullable.
-  * `is_business_customer` - Nullable.
+  * `is_business_customer`
   * `locale` - Nullable.
   * `payment_method_type` - Payment method type selected by the customer in the checkout form, e.g. `card`, `apple_pay` or `upi`. Nullable.
-  * `product_id` - ID of the product to checkout. Must be present in the checkout's product list. Nullable.
-  * `product_price_id` - ID of the product price to checkout. Must correspond to a price present in the checkout's product list. Nullable. **Deprecated.**
-  * `seats` - Number of seats for seat-based pricing. Nullable.
-  * `units` - Number of units for unit-based pricing. Nullable.
+  * `product_id` - ID of the product to checkout. Must be present in the checkout's product list. Format: uuid4.
+  * `seats` - Number of seats for seat-based pricing.
+  * `units` - Number of units for unit-based pricing.
   """
   @type t :: %__MODULE__{}
 
@@ -42,7 +41,6 @@ defmodule PolarExpress.Schemas.CheckoutConfirmStripe do
     :locale,
     :payment_method_type,
     :product_id,
-    :product_price_id,
     :seats,
     :units
   ]

@@ -10,16 +10,17 @@ defmodule PolarExpress.Params.OrganizationsCreateOrganizationParams do
   * `avatar_url`
   * `country` - Two-letter country code (ISO 3166-1 alpha-2).
   * `customer_email_settings`
+  * `customer_invoice_prefix` - Prefix of customer invoice numbers. Defaults to the slug, or to the start of the organization ID. Only a platform can set it.
   * `customer_portal_settings`
   * `default_presentment_currency` - Default presentment currency for the organization
   * `default_tax_behavior` - Default tax behavior applied on products.
   * `details` - Additional, private, business details Polar needs about active organizations for compliance (KYC).
   * `email` - Public support email.
+  * `external_id` - ID of the organization in the platform's system. Only a platform can set it.
   * `feature_settings`
   * `legal_entity`
   * `name`
-  * `slug` - Max length: 64.
-  * `socials` - Link to social profiles.
+  * `slug` - Required, except for an organization created by a platform.
   * `subscription_settings`
   * `website` - Official website of the organization.
   """
@@ -27,16 +28,17 @@ defmodule PolarExpress.Params.OrganizationsCreateOrganizationParams do
           avatar_url: String.t() | nil,
           country: String.t() | nil,
           customer_email_settings: map() | nil,
+          customer_invoice_prefix: String.t() | nil,
           customer_portal_settings: map() | nil,
           default_presentment_currency: String.t() | nil,
           default_tax_behavior: String.t() | nil,
           details: map() | nil,
           email: String.t() | nil,
+          external_id: String.t() | nil,
           feature_settings: map() | nil,
           legal_entity: map() | nil,
           name: String.t(),
-          slug: String.t(),
-          socials: [map()] | nil,
+          slug: String.t() | nil,
           subscription_settings: map() | nil,
           website: String.t() | nil
         }
@@ -45,16 +47,17 @@ defmodule PolarExpress.Params.OrganizationsCreateOrganizationParams do
     :avatar_url,
     :country,
     :customer_email_settings,
+    :customer_invoice_prefix,
     :customer_portal_settings,
     :default_presentment_currency,
     :default_tax_behavior,
     :details,
     :email,
+    :external_id,
     :feature_settings,
     :legal_entity,
     :name,
     :slug,
-    :socials,
     :subscription_settings,
     :website
   ]

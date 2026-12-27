@@ -47,7 +47,7 @@ defmodule PolarExpress.StreamingTest do
 
     test "returns error tuple on non-2xx HTTP response", %{client: client} do
       PolarExpress.Test.stub(fn _req ->
-        {422, [{"request-id", "req_validation"}],
+        {422, [{"rndr-id", "req_validation"}],
          ~s({"type": "ValidationError", "detail": "Invalid params"})}
       end)
 

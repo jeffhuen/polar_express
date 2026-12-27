@@ -23,7 +23,11 @@ defmodule PolarExpress.Services.EventsService do
       client,
       :get,
       "/v1/events/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Event)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/events/{id}",
+        resource: PolarExpress.Schemas.Event
+      )
     )
   end
 

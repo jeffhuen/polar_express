@@ -6,7 +6,7 @@ defmodule PolarExpress.Schemas.BenefitSlackSharedChannelProperties do
 
   @typedoc """
   * `archive_on_revoke` - Archive the channel when the benefit is revoked.
-  * `channel_name_template` - Template for the channel name. Supports placeholders: {customer_name}, {customer_email_local}, and {metadata.} for any value stored in customer user metadata. Max length: 80.
+  * `channel_name_template` - The channel name template supports {customer_name}, {customer_email_local}, {customer_email_domain} (acme for admin@acme.com), and {metadata.} for any value stored in customer user metadata. Max length: 80.
   * `private` - Create the channel as private (recommended).
   * `slack_integration_id` - Polar Slack integration linked to this benefit. Format: uuid4.
   * `team_invitees` - Slack user IDs from the merchant workspace to invite to every channel created for this benefit.

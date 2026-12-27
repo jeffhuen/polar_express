@@ -162,14 +162,6 @@ defmodule PolarExpress.Deserializer do
 
   # -- Variant-based union resolution -----------------------------------------
 
-  # A legacy price and the price that replaced it share their `amount_type`.
-  # Polar tells them apart by the `legacy` key, which only legacy prices have.
-  # Polar API 2027-01 has no legacy prices, so this clause can go with 2026-10.
-  defp resolve_variants([PolarExpress.Schemas.LegacyRecurringProductPrice | current], raw)
-       when not is_map_key(raw, "legacy") do
-    resolve_variants(current, raw)
-  end
-
   defp resolve_variants(modules, %{} = raw) do
     # Try discriminated resolution first for any module that has a discriminator
     case try_discriminated_modules(modules, raw) do

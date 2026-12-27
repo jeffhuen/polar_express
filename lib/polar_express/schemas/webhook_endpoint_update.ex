@@ -7,12 +7,12 @@ defmodule PolarExpress.Schemas.WebhookEndpointUpdate do
   """
 
   @typedoc """
-  * `api_version` - The API version that'll be used in event payloads. Nullable.
-  * `enabled` - Whether the webhook endpoint is enabled. Nullable.
-  * `events` - Nullable.
-  * `format` - Nullable.
+  * `api_version` - The API version that'll be used in event payloads. Possible values: `2026-04`, `2026-10`, `2027-01`.
+  * `enabled` - Whether the webhook endpoint is enabled.
+  * `events` - The events that will trigger the webhook.
+  * `format` - The format of the webhook payload. Possible values: `raw`, `discord`, `slack`.
   * `name` - An optional name for the webhook endpoint. Set to `null` to clear it. Nullable.
-  * `url` - Nullable.
+  * `url` - The URL where the webhook events will be sent. Format: uri. Max length: 2083.
   """
   @type t :: %__MODULE__{}
 

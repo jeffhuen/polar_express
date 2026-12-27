@@ -43,7 +43,7 @@ defmodule PolarExpress.Services.DiscountsService do
       client,
       :delete,
       "/v1/discounts/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params)
+      Keyword.merge(opts, params: params, route: "/v1/discounts/{id}")
     )
   end
 
@@ -63,7 +63,11 @@ defmodule PolarExpress.Services.DiscountsService do
       client,
       :get,
       "/v1/discounts/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Discount)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/discounts/{id}",
+        resource: PolarExpress.Schemas.Discount
+      )
     )
   end
 
@@ -103,7 +107,11 @@ defmodule PolarExpress.Services.DiscountsService do
       client,
       :patch,
       "/v1/discounts/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Discount)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/discounts/{id}",
+        resource: PolarExpress.Schemas.Discount
+      )
     )
   end
 end

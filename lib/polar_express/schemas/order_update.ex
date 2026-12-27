@@ -7,12 +7,14 @@ defmodule PolarExpress.Schemas.OrderUpdate do
   """
 
   @typedoc """
-  * `billing_address` - The address of the customer that should appear on the invoice. Address fields used for tax calculation can only be updated on draft orders. Nullable.
+  * `billing_address` - The address of the customer that should appear on the invoice. Address fields used for tax calculation can only be updated on draft orders.
   * `billing_name` - The name of the customer that should appear on the invoice. Nullable.
+  * `discount_code` - Discount code to apply to the draft order. Set to null to remove it. Nullable.
+  * `tax_id` - Tax ID for the billing address on a draft order. Set to null to remove it. Nullable.
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:billing_address, :billing_name]
+  defstruct [:billing_address, :billing_name, :discount_code, :tax_id]
 
   @schema_name "OrderUpdate"
   def schema_name, do: @schema_name

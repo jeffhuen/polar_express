@@ -27,6 +27,7 @@ defmodule PolarExpress.Schemas.CustomerSubscription do
   * `past_due_at` - The timestamp when the subscription entered `past_due` status. Nullable.
   * `pause_at_period_end` - Whether the subscription will be paused at the end of the current period.
   * `paused_at` - The timestamp when the subscription was paused. Nullable.
+  * `payment_method_id` - ID of the payment method pinned to the subscription, if any. Nullable.
   * `pending_update` - Pending subscription update that will be applied at the beginning of the next period. If `null`, there is no pending update. Nullable.
   * `prices` - List of enabled prices for the subscription.
   * `product`
@@ -35,7 +36,7 @@ defmodule PolarExpress.Schemas.CustomerSubscription do
   * `recurring_interval_count` - Number of interval units of the subscription. If this is set to 1 the charge will happen every interval (e.g. every month), if set to 2 it will be every other month, and so on.
   * `resumes_at` - The timestamp when a paused subscription is scheduled to automatically resume, if set. Nullable.
   * `seats` - The number of seats for seat-based subscriptions. None for non-seat subscriptions. Nullable.
-  * `started_at` - The timestamp when the subscription started. Nullable.
+  * `started_at` - The timestamp when the subscription started. Format: date-time.
   * `status` - The status of the subscription.
   * `trial_end` - The end timestamp of the trial period, if any. Nullable.
   * `trial_start` - The start timestamp of the trial period, if any. Nullable.
@@ -66,6 +67,7 @@ defmodule PolarExpress.Schemas.CustomerSubscription do
     :past_due_at,
     :pause_at_period_end,
     :paused_at,
+    :payment_method_id,
     :pending_update,
     :prices,
     :product,
@@ -89,9 +91,7 @@ defmodule PolarExpress.Schemas.CustomerSubscription do
       "customer_cancellation_reason" => PolarExpress.Schemas.CustomerCancellationReason,
       "meters" => PolarExpress.Schemas.CustomerSubscriptionMeter,
       "pending_update" => PolarExpress.Schemas.PendingSubscriptionUpdate,
-      "prices" =>
-        {:union, :variants,
-         [PolarExpress.Schemas.LegacyRecurringProductPrice, PolarExpress.Schemas.ProductPrice]},
+      "prices" => PolarExpress.Schemas.ProductPrice,
       "product" => PolarExpress.Schemas.CustomerSubscriptionProduct,
       "recurring_interval" => PolarExpress.Schemas.RecurringInterval,
       "status" => PolarExpress.Schemas.SubscriptionStatus

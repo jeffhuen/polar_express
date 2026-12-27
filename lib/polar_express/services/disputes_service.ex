@@ -26,7 +26,11 @@ defmodule PolarExpress.Services.DisputesService do
       client,
       :post,
       "/v1/disputes/#{Client.encode_path_param(id)}/accept",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Dispute)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/disputes/{id}/accept",
+        resource: PolarExpress.Schemas.Dispute
+      )
     )
   end
 
@@ -46,7 +50,11 @@ defmodule PolarExpress.Services.DisputesService do
       client,
       :get,
       "/v1/disputes/#{Client.encode_path_param(id)}",
-      Keyword.merge(opts, params: params, resource: PolarExpress.Schemas.Dispute)
+      Keyword.merge(opts,
+        params: params,
+        route: "/v1/disputes/{id}",
+        resource: PolarExpress.Schemas.Dispute
+      )
     )
   end
 

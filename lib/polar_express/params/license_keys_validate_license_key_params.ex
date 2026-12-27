@@ -7,8 +7,8 @@ defmodule PolarExpress.Params.LicenseKeysValidateLicenseKeyParams do
   """
 
   @typedoc """
-  * `activation_id`
-  * `benefit_id`
+  * `activation_id` - Format: uuid4.
+  * `benefit_id` - The benefit ID. Format: uuid4.
   * `conditions` - Key-value object allowing you to set conditions that must match when validating the license key.
 
     The key must be a string with a maximum length of **40 characters**.
@@ -20,7 +20,9 @@ defmodule PolarExpress.Params.LicenseKeysValidateLicenseKeyParams do
     * A boolean
 
     You can store up to **50 key-value pairs**.
-  * `customer_id`
+  * `customer_id` - Format: uuid4.
+  * `external_benefit_id` - The ID in your system of the benefit the license key must belong to. Matches every version of the benefit. Can't be combined with `benefit_id`.
+  * `external_customer_id` - The ID in your system of the customer the license key must belong to. Can't be combined with `customer_id`.
   * `increment_usage`
   * `key`
   * `organization_id` - Format: uuid4.
@@ -30,6 +32,8 @@ defmodule PolarExpress.Params.LicenseKeysValidateLicenseKeyParams do
           benefit_id: String.t() | nil,
           conditions: map() | nil,
           customer_id: String.t() | nil,
+          external_benefit_id: String.t() | nil,
+          external_customer_id: String.t() | nil,
           increment_usage: integer() | nil,
           key: String.t(),
           organization_id: String.t()
@@ -40,6 +44,8 @@ defmodule PolarExpress.Params.LicenseKeysValidateLicenseKeyParams do
     :benefit_id,
     :conditions,
     :customer_id,
+    :external_benefit_id,
+    :external_customer_id,
     :increment_usage,
     :key,
     :organization_id

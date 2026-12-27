@@ -9,10 +9,11 @@ defmodule PolarExpress.Schemas.CardPaymentMetadata do
   @typedoc """
   * `brand` - The brand of the card used for the payment.
   * `last4` - The last 4 digits of the card number.
+  * `wallet` - The digital wallet the card was paid through, if any, e.g. Apple Pay or Google Pay. Nullable.
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:brand, :last4]
+  defstruct [:brand, :last4, :wallet]
 
   @schema_name "CardPaymentMetadata"
   def schema_name, do: @schema_name
