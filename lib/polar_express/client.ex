@@ -27,10 +27,8 @@ defmodule PolarExpress.Client do
           finch: atom()
         }
 
-  # Delays above this are not waited out; see `status_retry_delay/4`.
+  # Delays above this are not waited out; see `retry_delay/3`.
   @max_backoff_ms 60_000
-  @retryable_statuses [408, 429, 500, 502, 503, 504]
-  @idempotent_methods [:get, :head, :put, :delete]
 
   @derive {Inspect, except: [:api_key]}
   defstruct [
@@ -72,7 +70,8 @@ defmodule PolarExpress.Client do
       never replayed after an ambiguous failure.
 
   A `Retry-After` longer than 60 seconds returns the error immediately; see
-  `PolarExpress.Error` `:retry_after`.
+  `PolarExpress.Error` `:retry_after`. To repeat a request yourself, check
+  `PolarExpress.Error.retryable?/2` first.
   """
   @spec request(t(), atom(), String.t(), keyword()) ::
           {:ok, response_data()} | {:error, Error.t()}
@@ -309,13 +308,13 @@ defmodule PolarExpress.Client do
 
       {:ok, status, resp_headers, resp_body} ->
         error = Error.from_response(status, resp_body, resp_headers)
-        delay = status_retry_delay(request.method, status, error.retry_after, attempt)
+        delay = retry_delay(error, request.method, attempt)
         meta = response_meta(status, resp_headers, attempt)
         retry_or_fail(client, request, attempt, cast_opts, delay, {{:error, error}, meta})
 
       {:error, reason} ->
-        delay = if request.method in @idempotent_methods, do: backoff_ms(attempt)
         error = Error.connection_error("Request failed: #{inspect(reason)}")
+        delay = retry_delay(error, request.method, attempt)
         meta = response_meta(nil, [], attempt)
         retry_or_fail(client, request, attempt, cast_opts, delay, {{:error, error}, meta})
     end
@@ -395,21 +394,13 @@ defmodule PolarExpress.Client do
     end
   end
 
-  defp status_retry_delay(method, status, retry_after, attempt) do
+  defp retry_delay(%Error{retry_after: retry_after} = error, method, attempt) do
     cond do
-      not retryable_status?(method, status, retry_after) -> nil
+      not Error.retryable?(error, method) -> nil
       is_nil(retry_after) -> backoff_ms(attempt)
       retry_after * 1000 > @max_backoff_ms -> nil
       true -> max(ceil(retry_after * 1000), 0)
     end
-  end
-
-  defp retryable_status?(method, status, _retry_after) when method in @idempotent_methods do
-    status in @retryable_statuses
-  end
-
-  defp retryable_status?(_method, status, retry_after) do
-    status == 429 and retry_after != nil
   end
 
   # 500ms * 2^attempt, capped at 60s, plus up to 50% jitter.

@@ -47,8 +47,10 @@ on it. Unset fields of a `Params` struct are not sent.
 
 The client retries requests that are safe to repeat; `PolarExpress.Client.request/4`
 documents the rules. `POST` and `PATCH` are not replayed after a network error or
-a 5xx. Polar has no general idempotency key, so check the resource before
-repeating one that failed.
+a 5xx. Before repeating a failed request yourself, call
+`PolarExpress.Error.retryable?(error, method)`; `retryable?/1` does not say that
+repeating is safe. Polar has no general idempotency key, so when it returns
+false, check the resource first.
 For event ingestion, set `external_id` on each event to deduplicate.
 
 ## Pagination
@@ -57,7 +59,7 @@ For event ingestion, set `external_id` on each event to deduplicate.
 {:ok, page} = CustomersService.list_customers(client, %{limit: 100})
 
 page
-|> PolarExpress.ListObject.auto_paging_stream(client, "/v1/customers/")
+|> PolarExpress.ListObject.auto_paging_stream(client)
 |> Enum.take(250)
 ```
 

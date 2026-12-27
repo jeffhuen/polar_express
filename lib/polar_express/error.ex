@@ -125,14 +125,45 @@ defmodule PolarExpress.Error do
     %__MODULE__{type: :signature_verification_error, message: message}
   end
 
-  @doc "Returns true if this error is retryable."
+  @replayable_statuses [408, 429, 500, 502, 503, 504]
+  @idempotent_methods [:get, :head, :put, :delete]
+
+  @doc """
+  Returns true if the failure may be temporary: a connection error, 408, 429 or
+  any 5xx.
+
+  It does not say that repeating the request is safe. After a connection error,
+  a 408 or a 5xx, Polar may already have applied a `POST` or `PATCH`, and sending
+  it again can, for example, create a second refund. Use `retryable?/2` to decide
+  whether to repeat a request.
+  """
   @spec retryable?(t()) :: boolean()
   def retryable?(%__MODULE__{type: :api_connection_error}), do: true
 
   def retryable?(%__MODULE__{http_status: status}) when is_integer(status),
-    do: status == 429 or status >= 500
+    do: status in [408, 429] or status >= 500
 
   def retryable?(_), do: false
+
+  @doc """
+  Returns true if a request with this HTTP `method` is safe to repeat after the
+  error. `PolarExpress.Client.request/4` retries by the same rule:
+
+    * `:get`, `:head`, `:put` and `:delete` are idempotent. Repeat them after a
+      connection error or a 408, 429, 500, 502, 503 or 504.
+    * Repeat `:post` and `:patch` only after a 429 that carries `Retry-After`,
+      because Polar may already have applied them after any other failure.
+
+  Wait for `:retry_after` seconds first when it is set.
+  """
+  @spec retryable?(t(), atom()) :: boolean()
+  def retryable?(%__MODULE__{} = error, method) when method in @idempotent_methods,
+    do: error.type == :api_connection_error or error.http_status in @replayable_statuses
+
+  def retryable?(%__MODULE__{http_status: 429, retry_after: retry_after}, _method),
+    do: retry_after != nil
+
+  def retryable?(%__MODULE__{}, _method), do: false
 
   defp error_message(status, data, error_code) do
     binary_value(data["message"]) ||
