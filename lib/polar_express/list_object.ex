@@ -14,7 +14,7 @@ defmodule PolarExpress.ListObject do
         PolarExpress.Services.CustomersService.list_customers(client, %{limit: 100})
 
       page
-      |> PolarExpress.ListObject.auto_paging_stream(client, "/v1/customers/")
+      |> PolarExpress.ListObject.auto_paging_stream(client)
       |> Enum.take(250)
   """
 
@@ -45,10 +45,18 @@ defmodule PolarExpress.ListObject do
   `limit`, item type, `:api_key`, ...); `opts` override them, with `:params`
   merged key by key.
 
+  `path` defaults to the path of that request, so leave it out for a page that a
+  service or `PolarExpress.Client.request/4` returned. Pass it only for a page
+  you built yourself; without it, such a page raises `ArgumentError`. To pass
+  `opts` and keep the default, pass `nil`:
+
+      PolarExpress.ListObject.auto_paging_stream(page, client, nil, params: %{limit: 50})
+
   Raises `PolarExpress.Error` if a later page cannot be fetched.
   """
-  @spec auto_paging_stream(t(), Client.t(), String.t(), keyword()) :: Enumerable.t()
-  def auto_paging_stream(%__MODULE__{} = page, client, path, opts \\ []) do
+  @spec auto_paging_stream(t(), Client.t(), String.t() | nil, keyword()) :: Enumerable.t()
+  def auto_paging_stream(%__MODULE__{} = page, client, path \\ nil, opts \\ []) do
+    path = path || request_path(page)
     request_opts = if page.request, do: page.request.opts, else: []
     params = Map.merge(string_params(request_opts), string_params(opts))
 
@@ -68,6 +76,14 @@ defmodule PolarExpress.ListObject do
         {current.items || [], next}
     end)
     |> Stream.flat_map(& &1)
+  end
+
+  defp request_path(%__MODULE__{request: %{path: path}}), do: path
+
+  defp request_path(%__MODULE__{request: nil}) do
+    raise ArgumentError,
+          "this page does not know the request that returned it; " <>
+            "pass the path to auto_paging_stream/4"
   end
 
   # String keys, so that `:page` and `"page"` are never both sent.
