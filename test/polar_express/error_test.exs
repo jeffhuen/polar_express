@@ -165,8 +165,9 @@ defmodule PolarExpress.ErrorTest do
       refute Error.retryable?(Error.signature_verification_error("Bad signature"))
     end
 
-    test "429 rate limit errors are retryable" do
+    test "429 rate limit and 408 timeout errors are retryable" do
       assert Error.retryable?(%Error{http_status: 429})
+      assert Error.retryable?(%Error{http_status: 408})
     end
 
     test "400 errors are not retryable" do
@@ -179,6 +180,36 @@ defmodule PolarExpress.ErrorTest do
 
     test "404 errors are not retryable" do
       refute Error.retryable?(%Error{http_status: 404})
+    end
+  end
+
+  describe "retryable?/2" do
+    test "a failure that may have reached Polar is safe to repeat only for idempotent methods" do
+      failures = [
+        Error.connection_error("timeout")
+        | for(status <- [408, 500, 502, 503, 504], do: %Error{http_status: status})
+      ]
+
+      for error <- failures do
+        for method <- [:get, :head, :put, :delete], do: assert(Error.retryable?(error, method))
+        for method <- [:post, :patch], do: refute(Error.retryable?(error, method))
+      end
+    end
+
+    test "a POST or PATCH is safe to repeat after a 429 that says when to retry" do
+      for method <- [:post, :patch] do
+        assert Error.retryable?(%Error{http_status: 429, retry_after: 1.0}, method)
+        refute Error.retryable?(%Error{http_status: 429}, method)
+      end
+
+      assert Error.retryable?(%Error{http_status: 429}, :get)
+    end
+
+    test "errors that a repeat cannot fix are never retryable" do
+      for error <- [%Error{http_status: 422}, Error.signature_verification_error("Bad")],
+          method <- [:get, :post] do
+        refute Error.retryable?(error, method)
+      end
     end
   end
 end

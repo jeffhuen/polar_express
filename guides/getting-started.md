@@ -33,7 +33,7 @@ Add `polar_express` to your dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:polar_express, "~> 0.3.1"}
+    {:polar_express, "~> 0.3.2"}
   ]
 end
 ```
@@ -201,7 +201,7 @@ List endpoints return paginated results with lazy auto-paging support:
 {:ok, page} = PolarExpress.Services.CustomersService.list_customers(client, %{limit: 100})
 
 page
-|> PolarExpress.ListObject.auto_paging_stream(client, "/v1/customers/")
+|> PolarExpress.ListObject.auto_paging_stream(client)
 |> Stream.filter(& &1.email)
 |> Enum.to_list()
 ```
@@ -215,6 +215,10 @@ Requests that are safe to repeat are retried up to `:max_retries` times
 (default 2). `POST` and `PATCH` are not replayed after a timeout, a dropped
 connection or a 5xx, because Polar may already have applied them.
 `PolarExpress.Client.request/4` documents the exact rules and delays.
+
+Before you repeat a failed request yourself, ask `PolarExpress.Error.retryable?/2`.
+It applies the same rules: `retryable?(err, :post)` is false when Polar may
+already have applied the request.
 
 CSV exports and `PolarExpress.Client.raw_request/4` and `stream_request/6` calls
 are not retried.

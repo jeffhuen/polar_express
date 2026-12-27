@@ -267,6 +267,37 @@ defmodule PolarExpress.ListObjectTest do
 
       assert Enum.map(items, & &1["id"]) == ["evt_1", "evt_2", "evt_3"]
     end
+
+    test "without a path, later pages come from the path of the original request" do
+      test_pid = self()
+
+      PolarExpress.Test.stub(fn %{url: url} ->
+        uri = URI.parse(url)
+        send(test_pid, {:request, uri.path, uri.query |> URI.decode_query()})
+        list_response("ord_1", %{"total_count" => 2, "max_page" => 2})
+      end)
+
+      client = PolarExpress.client("polar_test_123")
+
+      {:ok, page} =
+        PolarExpress.Client.request(client, :get, "/v1/orders/", params: %{customer_id: "cust_1"})
+
+      assert_received {:request, "/v1/orders/" = path, %{"customer_id" => "cust_1"}}
+
+      assert [_, _] = page |> ListObject.auto_paging_stream(client) |> Enum.to_list()
+      assert_received {:request, ^path, %{"customer_id" => "cust_1", "page" => "2"}}
+
+      page |> ListObject.auto_paging_stream(client, nil, params: %{limit: 5}) |> Stream.run()
+      assert_received {:request, ^path, %{"limit" => "5", "page" => "2"}}
+    end
+
+    test "without a path, a page that no request returned raises before streaming" do
+      client = PolarExpress.client("polar_test_123")
+
+      assert_raise ArgumentError, ~r/pass the path/, fn ->
+        ListObject.auto_paging_stream(%ListObject{items: []}, client)
+      end
+    end
   end
 
   defp list_response(id, pagination) do

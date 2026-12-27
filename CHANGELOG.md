@@ -103,6 +103,18 @@ Targets Polar API `2027-01`, which Polar makes its Current version on 11 January
 - Read `request_id`, in `PolarExpress.Error` and in telemetry, from the `Rndr-Id` response header, or from `CF-Ray` when Cloudflare answered before Polar. It was `nil`, because Polar does not send the `x-request-id` header it was read from. If your test stubs set `x-request-id`, set `rndr-id` instead
 - Correct the metrics example in the telemetry guide, which created a separate metric for some customer IDs
 
+## [0.3.2] - 2026-12-27
+
+### Fixed
+
+- Return `ProductPriceFixed` and `ProductPriceCustom` for current prices. Products, checkouts, checkout links, subscriptions and customer portal responses returned them as `LegacyRecurringProductPriceFixed` and `LegacyRecurringProductPriceCustom`, with `recurring_interval`, `type` and `legacy` set to `nil`. Prices that Polar marks as legacy still use the legacy structs. If you matched a legacy struct to handle current prices, match the current one instead ([0.3.2])
+- `Error.retryable?/1` returns `true` for a 408, which the client already retried for idempotent requests ([0.3.2])
+
+### Added
+
+- Add `Error.retryable?/2`, which takes the HTTP method and says whether repeating the request is safe. The client retries by the same rule. `Error.retryable?/1` says only that a failure may be temporary, so do not use it to repeat a `POST` or `PATCH` ([0.3.2])
+- `ListObject.auto_paging_stream` uses the path of the request that returned the page, so you can leave the path out ([0.3.2])
+
 ## [0.3.1] - 2026-12-24
 
 No breaking changes.
@@ -335,6 +347,7 @@ _Initial release._
 - Add list pagination, raw requests, streaming requests, retries, telemetry, OAuth, webhooks, and test stubs ([`693a87e`])
 - Add Finch-backed HTTP client and RustyJSON-backed JSON decoding ([`693a87e`])
 
+[0.3.2]: https://github.com/jeffhuen/polar_express/compare/0.3.1...0.3.2
 [0.3.1]: https://github.com/jeffhuen/polar_express/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/jeffhuen/polar_express/compare/0.2.5...0.3.0
 [0.2.5]: https://github.com/jeffhuen/polar_express/compare/0.2.4...0.2.5

@@ -310,35 +310,37 @@ defmodule PolarExpress.DeserializerTest do
       assert price.price_currency == "usd"
     end
 
-    test "resolves discriminated union with fixed amount_type" do
-      # Both LegacyRecurring and ProductPrice share "fixed" — first discriminator match wins
-      data = %{
-        "id" => "sub_123",
-        "product" => %{
-          "id" => "prod_1",
-          "name" => "Pro Plan",
-          "prices" => [
-            %{
-              "id" => "price_1",
-              "amount_type" => "fixed",
-              "price_amount" => 1999,
-              "price_currency" => "usd",
-              "type" => "recurring",
-              "recurring_interval" => "month",
-              "created_at" => "2024-03-01T00:00:00Z"
-            }
-          ]
-        }
-      }
+    # The first member that claims a discriminator value wins, so an overlap that
+    # a new spec brings in would return the wrong struct without any error.
+    test "no union has members that share a discriminator value" do
+      {:ok, modules} = :application.get_key(:polar_express, :modules)
 
-      result = Deserializer.cast(data, resource: PolarExpress.Schemas.Subscription)
-      [price] = result.product.prices
-      # Should be a struct (either Legacy or ProductPrice variant) with correct fields
-      assert is_struct(price)
-      assert price.amount_type == "fixed"
-      assert price.price_amount == 1999
-      assert price.price_currency == "usd"
+      unions =
+        for module <- modules,
+            Code.ensure_loaded?(module),
+            function_exported?(module, :__inner_types__, 0),
+            {field, type} <- module.__inner_types__(),
+            [_ | _] = members <- [union_members(type)],
+            do: {module, field, members}
+
+      assert unions != []
+
+      for {module, field, members} <- unions do
+        claims =
+          for member <- members,
+              Code.ensure_loaded?(member),
+              function_exported?(member, :__discriminator__, 0),
+              {property, mapping} = member.__discriminator__(),
+              value <- Map.keys(mapping),
+              do: {property, value}
+
+        assert claims == Enum.uniq(claims), "overlapping members in #{inspect(module)}.#{field}"
+      end
     end
+
+    defp union_members({:union, :variants, members}), do: members
+    defp union_members({_map_values, inner}), do: union_members(inner)
+    defp union_members(_other), do: []
 
     test "resolves top-level discriminated union directly" do
       data = %{
